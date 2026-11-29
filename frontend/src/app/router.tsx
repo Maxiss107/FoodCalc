@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { LoginPage } from '../features/auth/pages/LoginPage';
+import { RecipeConstructorPage } from '../features/recipes/pages/RecipeConstructorPage';
 
 export const router = createBrowserRouter([
   {
@@ -32,11 +33,11 @@ export const router = createBrowserRouter([
       },
       {
         path: '/recipes/new',
-        element: <div className="text-2xl font-bold">Конструктор рецепта (новый)</div>,
+        element: <RecipeConstructorPage />,
       },
       {
         path: '/recipes/:id/edit',
-        element: <div className="text-2xl font-bold">Конструктор рецепта (редактирование)</div>,
+        element: <RecipeConstructorPage />,
       },
       {
         path: '/orders',
