@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { LoginPage } from '../features/auth/pages/LoginPage';
+import { ProtectedRoute } from './ProtectedRoute';
 
 export const router = createBrowserRouter([
   {
@@ -16,35 +17,40 @@ export const router = createBrowserRouter([
     element: <div className="p-6 text-xl font-semibold">Экран регистрации</div>,
   },
   {
-    element: <MainLayout />,
+    element: <ProtectedRoute />,
     children: [
       {
-        path: '/catalog',
-        element: <Navigate to="/ingredients" replace />,
-      },
-      {
-        path: '/ingredients',
-        element: <div className="text-2xl font-bold">Каталог ингредиентов</div>,
-      },
-      {
-        path: '/recipes',
-        element: <div className="text-2xl font-bold">Каталог рецептов</div>,
-      },
-      {
-        path: '/recipes/new',
-        element: <div className="text-2xl font-bold">Конструктор рецепта (новый)</div>,
-      },
-      {
-        path: '/recipes/:id/edit',
-        element: <div className="text-2xl font-bold">Конструктор рецепта (редактирование)</div>,
-      },
-      {
-        path: '/orders',
-        element: <div className="text-2xl font-bold">Доска заказов и план-факт</div>,
-      },
-      {
-        path: '/purchases',
-        element: <div className="text-2xl font-bold">Закупки</div>,
+        element: <MainLayout />,
+        children: [
+          {
+            path: '/catalog',
+            element: <Navigate to="/ingredients" replace />,
+          },
+          {
+            path: '/ingredients',
+            element: <div className="text-2xl font-bold">Каталог ингредиентов</div>,
+          },
+          {
+            path: '/recipes',
+            element: <div className="text-2xl font-bold">Каталог рецептов</div>,
+          },
+          {
+            path: '/recipes/new',
+            element: <div className="text-2xl font-bold">Конструктор рецепта (новый)</div>,
+          },
+          {
+            path: '/recipes/:id/edit',
+            element: <div className="text-2xl font-bold">Конструктор рецепта (редактирование)</div>,
+          },
+          {
+            path: '/orders',
+            element: <div className="text-2xl font-bold">Доска заказов и план-факт</div>,
+          },
+          {
+            path: '/purchases',
+            element: <div className="text-2xl font-bold">Закупки</div>,
+          },
+        ],
       },
     ],
   },
