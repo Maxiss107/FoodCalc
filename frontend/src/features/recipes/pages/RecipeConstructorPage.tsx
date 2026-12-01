@@ -4,7 +4,6 @@ import { ApiError } from '../../../services/api';
 import { recipesApi } from '../../../services/recipesApi';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal';
 
-
 interface AvailableIngredient {
   id: string;
   name: string;
@@ -32,76 +31,18 @@ const MOCK_INGREDIENTS: AvailableIngredient[] = [
 
 export function RecipeConstructorPage() {
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const isEditMode = Boolean(id);
+
   const [title, setTitle] = useState('');
-  const [outputWeight, setOutputWeight] = useState<number>(350);
+  const [customOutputWeight, setCustomOutputWeight] = useState<number | null>(null);
+  const [ingredients, setIngredients] = useState<AvailableIngredient[]>(MOCK_INGREDIENTS);
   const [rows, setRows] = useState<RecipeRow[]>([
     { rowId: 'r1', ingredientId: '1', amount: 250 },
     { rowId: 'r2', ingredientId: '2', amount: 100 },
   ]);
-  const [isSavedModalOpen, setIsSavedModalOpen] = useState(false);
-
-  const totals = useMemo(() => {
-    let cost = 0;
-    let calories = 0;
-    let proteins = 0;
-    let fats = 0;
-    let carbs = 0;
-
-    rows.forEach((row) => {
-      const ing = MOCK_INGREDIENTS.find((item) => item.id === row.ingredientId);
-      if (!ing || row.amount <= 0) return;
-
-      const factor = ing.unit === 'шт' ? row.amount : row.amount / 1000;
-      const macroFactor = ing.unit === 'шт' ? row.amount : row.amount / 100;
-
-      cost += ing.pricePerUnit * factor;
-      calories += ing.calories * macroFactor;
-      proteins += ing.proteins * macroFactor;
-      fats += ing.fats * macroFactor;
-      carbs += ing.carbs * macroFactor;
-    });
-
-    return {
-      cost: Math.round(cost),
-      calories: Math.round(calories),
-      proteins: Math.round(proteins * 10) / 10,
-      fats: Math.round(fats * 10) / 10,
-      carbs: Math.round(carbs * 10) / 10,
-    };
-  }, [rows]);
-
-  const handleAddRow = () => {
-    setRows((prev) => [
-      ...prev,
-      {
-        rowId: String(Date.now()),
-        ingredientId: MOCK_INGREDIENTS[0].id,
-        amount: 100,
-      },
-    ]);
-  };
-
-  const handleRemoveRow = (rowId: string) => {
-    setRows((prev) => prev.filter((r) => r.rowId !== rowId));
-  };
-
-  const handleChangeIngredient = (rowId: string, ingredientId: string) => {
-    setRows((prev) =>
-      prev.map((r) => (r.rowId === rowId ? { ...r, ingredientId } : r))
-    );
-  };
-
-  const handleChangeAmount = (rowId: string, amount: number) => {
-    setRows((prev) =>
-      prev.map((r) => (r.rowId === rowId ? { ...r, amount: Math.max(0, amount) } : r))
-    );
-  };
-
-  const { id } = useParams<{ id: string }>();
-  const isEditMode = Boolean(id);
-
-  const [ingredients, setIngredients] = useState<AvailableIngredient[]>(MOCK_INGREDIENTS);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavedModalOpen, setIsSavedModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -128,14 +69,16 @@ export function RecipeConstructorPage() {
           );
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.error('Ошибка загрузки ингредиентов:', err);
+      });
 
     if (id) {
       recipesApi
         .getRecipeById(id)
         .then((recipe) => {
           setTitle(recipe.title);
-          setOutputWeight(recipe.output_weight);
+          setCustomOutputWeight(recipe.output_weight);
           setRows(
             recipe.ingredients.map((item, idx) => ({
               rowId: `edit-${idx}`,
@@ -147,6 +90,73 @@ export function RecipeConstructorPage() {
         .catch(() => setErrorMessage('Не удалось загрузить данные рецепта'));
     }
   }, [id]);
+
+  const totals = useMemo(() => {
+    let cost = 0;
+    let calories = 0;
+    let proteins = 0;
+    let fats = 0;
+    let carbs = 0;
+    let rawWeight = 0;
+
+    rows.forEach((row) => {
+      const ing = ingredients.find((item) => item.id === row.ingredientId);
+      if (!ing || row.amount <= 0) return;
+
+      const factor = ing.unit === 'шт' ? row.amount : row.amount / 1000;
+      const macroFactor = ing.unit === 'шт' ? row.amount : row.amount / 100;
+
+      if (ing.unit === 'г' || ing.unit === 'мл') {
+        rawWeight += row.amount;
+      }
+
+      cost += ing.pricePerUnit * factor;
+      calories += ing.calories * macroFactor;
+      proteins += ing.proteins * macroFactor;
+      fats += ing.fats * macroFactor;
+      carbs += ing.carbs * macroFactor;
+    });
+
+    return {
+      cost: Math.round(cost),
+      calories: Math.round(calories),
+      proteins: Math.round(proteins * 10) / 10,
+      fats: Math.round(fats * 10) / 10,
+      carbs: Math.round(carbs * 10) / 10,
+      rawWeight: Math.round(rawWeight),
+    };
+  }, [rows, ingredients]);
+
+  const outputWeight = customOutputWeight !== null ? customOutputWeight : totals.rawWeight;
+
+  const handleAddRow = () => {
+    const defaultIng = ingredients.at(0);
+    if (!defaultIng) return;
+    setRows((prev) => [
+      ...prev,
+      {
+        rowId: String(Date.now()),
+        ingredientId: defaultIng.id,
+        amount: 100,
+      },
+    ]);
+  };
+
+  const handleRemoveRow = (rowId: string) => {
+    setRows((prev) => prev.filter((r) => r.rowId !== rowId));
+  };
+
+  const handleChangeIngredient = (rowId: string, ingredientId: string) => {
+    setRows((prev) =>
+      prev.map((r) => (r.rowId === rowId ? { ...r, ingredientId } : r))
+    );
+  };
+
+  const handleChangeAmount = (rowId: string, amount: number) => {
+    setRows((prev) =>
+      prev.map((r) => (r.rowId === rowId ? { ...r, amount: Math.max(0, amount) } : r))
+    );
+  };
 
   const handleSave = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -181,8 +191,6 @@ export function RecipeConstructorPage() {
       setIsSaving(false);
     }
   };
-
-
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-6">
@@ -252,9 +260,13 @@ export function RecipeConstructorPage() {
                       min={1}
                       step="any"
                       disabled={isSaving}
-                      value={row.amount || ''}
-                      onChange={(e) => handleChangeAmount(row.rowId, Number(e.target.value))}
-                      className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm text-[#1E293B] text-right focus:bg-white focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
+                      placeholder="0"
+                      value={row.amount === 0 ? '' : row.amount}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        handleChangeAmount(row.rowId, raw === '' ? 0 : Number(raw));
+                      }}
+                      className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm text-[#1E293B] text-right placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
                     />
                     <span className="text-sm text-gray-500 w-6 shrink-0">{ing.unit}</span>
                   </div>
@@ -296,11 +308,25 @@ export function RecipeConstructorPage() {
                 type="number"
                 min={1}
                 disabled={isSaving}
-                value={outputWeight || ''}
-                onChange={(e) => setOutputWeight(Math.max(1, Number(e.target.value)))}
-                className="w-24 h-9 px-3 rounded-lg border border-gray-200 bg-[#F8FAFC] text-sm font-semibold text-[#1E293B] text-right focus:bg-white focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
+                placeholder="0"
+                value={outputWeight === 0 ? '' : outputWeight}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setCustomOutputWeight(val > 0 ? val : null);
+                }}
+                className="w-24 h-9 px-3 rounded-lg border border-gray-200 bg-[#F8FAFC] text-sm font-semibold text-[#1E293B] text-right placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
               />
               <span className="text-sm text-gray-500">г</span>
+              {customOutputWeight !== null && customOutputWeight !== totals.rawWeight && (
+                <button
+                  type="button"
+                  onClick={() => setCustomOutputWeight(null)}
+                  title="Вернуть сумму веса ингредиентов"
+                  className="text-xs text-[#EC7E27] hover:underline cursor-pointer"
+                >
+                  авто ({totals.rawWeight} г)
+                </button>
+              )}
             </div>
           </div>
         </div>
