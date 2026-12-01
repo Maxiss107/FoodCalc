@@ -1,8 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { OrdersBoardPage } from '../features/orders/pages/OrdersBoardPage';
 import { MainLayout } from '../layouts/MainLayout';
 import { LoginPage } from '../features/auth/pages/LoginPage';
-import { RecipeConstructorPage } from '../features/recipes/pages/RecipeConstructorPage';
+import { OrdersBoardPage } from '../features/orders/pages/OrdersBoardPage';
+import { PurchasesPage } from '../features/purchases/pages/PurchasesPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export const router = createBrowserRouter([
@@ -38,11 +38,11 @@ export const router = createBrowserRouter([
           },
           {
             path: '/recipes/new',
-            element: <RecipeConstructorPage />,
+            element: <div className="text-2xl font-bold">Конструктор рецепта (новый)</div>,
           },
           {
             path: '/recipes/:id/edit',
-            element: <RecipeConstructorPage />,
+            element: <div className="text-2xl font-bold">Конструктор рецепта (редактирование)</div>,
           },
           {
             path: '/orders',
@@ -50,7 +50,7 @@ export const router = createBrowserRouter([
           },
           {
             path: '/purchases',
-            element: <div className="text-2xl font-bold">Закупки</div>,
+            element: <PurchasesPage />,
           },
         ],
       },
