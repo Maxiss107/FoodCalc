@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { OrdersBoardPage } from '../features/orders/pages/OrdersBoardPage';
 import { MainLayout } from '../layouts/MainLayout';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RecipeConstructorPage } from '../features/recipes/pages/RecipeConstructorPage';
@@ -45,7 +46,7 @@ export const router = createBrowserRouter([
           },
           {
             path: '/orders',
-            element: <div className="text-2xl font-bold">Доска заказов и план-факт</div>,
+            element: <OrdersBoardPage />,
           },
           {
             path: '/purchases',
