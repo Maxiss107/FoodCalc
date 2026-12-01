@@ -128,6 +128,23 @@ def test_create_order_freezes_recipe_snapshot(
     assert snapshot["items"][0]["purchase_price"] == "100.00"
 
 
+@pytest.mark.parametrize("total_price", ["100.999", "100000000.00"])
+def test_create_order_rejects_invalid_total_price(
+    client: Client,
+    auth_headers: dict[str, str],
+    total_price: str,
+) -> None:
+    response = client.post(
+        "/api/orders",
+        data=json.dumps({"customer_name": "Торт", "total_price": total_price}),
+        content_type="application/json",
+        **auth_headers,
+    )
+
+    assert response.status_code == 422
+    assert not Order.objects.exists()
+
+
 def test_create_order_with_unknown_recipe_returns_404(
     client: Client,
     auth_headers: dict[str, str],

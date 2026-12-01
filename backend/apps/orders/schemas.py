@@ -26,7 +26,7 @@ class OrderItemOut(Schema):
 
 class OrderCreateSchema(Schema):
     customer_name: str = Field(min_length=1, max_length=255)
-    total_price: Decimal = Field(default=Decimal("0.00"), ge=0)
+    total_price: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=10, decimal_places=2)
     items: list[OrderItemCreateSchema] = Field(default_factory=list)
 
 
