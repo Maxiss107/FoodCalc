@@ -156,18 +156,15 @@ def test_recipe_snapshot_schema_validation():
 
 
 def test_order_create_schema_validation():
-    schema = OrderCreateSchema(customer_name="Торт на день рождения")
+    items = [{"recipe_id": uuid.uuid4()}]
+    schema = OrderCreateSchema(customer_name="Торт на день рождения", items=items)
     assert schema.total_price == Decimal("0.00")
-    assert schema.items == []
-
-    schema = OrderCreateSchema(
-        customer_name="Торт на день рождения",
-        items=[{"recipe_id": uuid.uuid4()}],
-    )
     assert len(schema.items) == 1
 
     with pytest.raises(ValidationError):
-        OrderCreateSchema(customer_name="Торт на день рождения", total_price=Decimal("-1.00"))
+        OrderCreateSchema(
+            customer_name="Торт на день рождения", items=items, total_price=Decimal("-1.00")
+        )
 
 
 def test_plan_fact_schema_rejects_negative_values():

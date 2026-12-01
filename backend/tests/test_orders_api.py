@@ -128,15 +128,40 @@ def test_create_order_freezes_recipe_snapshot(
     assert snapshot["items"][0]["purchase_price"] == "100.00"
 
 
-@pytest.mark.parametrize("total_price", ["100.999", "100000000.00"])
-def test_create_order_rejects_invalid_total_price(
+@pytest.mark.parametrize("items_fields", [{}, {"items": []}], ids=["missing", "empty"])
+def test_create_order_requires_recipe(
     client: Client,
     auth_headers: dict[str, str],
-    total_price: str,
+    items_fields: dict,
 ) -> None:
     response = client.post(
         "/api/orders",
-        data=json.dumps({"customer_name": "Торт", "total_price": total_price}),
+        data=json.dumps({"customer_name": "Торт", **items_fields}),
+        content_type="application/json",
+        **auth_headers,
+    )
+
+    assert response.status_code == 422
+    assert not Order.objects.exists()
+
+
+@pytest.mark.parametrize("total_price", ["100.999", "100000000.00"])
+def test_create_order_rejects_invalid_total_price(
+    client: Client,
+    user: User,
+    auth_headers: dict[str, str],
+    total_price: str,
+) -> None:
+    recipe, _ = _make_recipe(user)
+    response = client.post(
+        "/api/orders",
+        data=json.dumps(
+            {
+                "customer_name": "Торт",
+                "total_price": total_price,
+                "items": [{"recipe_id": str(recipe.id)}],
+            }
+        ),
         content_type="application/json",
         **auth_headers,
     )
@@ -343,6 +368,28 @@ def test_plan_fact_with_negative_cost_returns_422(
     )
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("minutes", "expected_status"), [(2_147_483_647, 200), (2_147_483_648, 422)]
+)
+def test_plan_fact_time_fits_database_field(
+    client: Client,
+    user: User,
+    auth_headers: dict[str, str],
+    minutes: int,
+    expected_status: int,
+) -> None:
+    order = Order.objects.create(owner=user, customer_name="Торт")
+
+    response = client.post(
+        f"/api/orders/{order.id}/plan-fact",
+        data=json.dumps({"actual_cost": "10.00", "actual_time_minutes": minutes}),
+        content_type="application/json",
+        **auth_headers,
+    )
+
+    assert response.status_code == expected_status
 
 
 def test_plan_fact_of_foreign_order_returns_404(
