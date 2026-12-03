@@ -1,18 +1,25 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal';
 import {
   purchasesApi,
   type DeficitStatus,
   type OrderOptionDto,
   type ShoppingItemDto,
+  type ShoppingListDto,
 } from '../../../services/purchasesApi';
+
+const MOCK_AUTH = import.meta.env.VITE_MOCK_AUTH === 'true';
+const EMPTY_LIST: ShoppingListDto = { items: [], total_estimated_cost: 0 };
+const priceFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+
+type ShoppingItemInput = Omit<ShoppingItemDto, 'packs_to_buy' | 'leftover_grams' | 'estimated_cost'>;
 
 const MOCK_ORDERS: OrderOptionDto[] = [
   { id: 'ord-1', label: 'Заказ №101 - Торт «Медовик»' },
   { id: 'ord-2', label: 'Заказ №102 - Паста с курицей, 4 порции' },
 ];
 
-const MOCK_ITEMS_BY_ORDER: Record<string, ShoppingItemDto[]> = {
+const MOCK_ITEMS_BY_ORDER: Record<string, ShoppingItemInput[]> = {
   'ord-1': [
     {
       id: 's1',
@@ -21,7 +28,8 @@ const MOCK_ITEMS_BY_ORDER: Record<string, ShoppingItemDto[]> = {
       required_amount: 600,
       stock_amount: 1000,
       to_buy_amount: 0,
-      price_per_unit: 65,
+      package_weight: 1000,
+      purchase_price: 65,
       status: 'in_stock',
     },
     {
@@ -31,8 +39,9 @@ const MOCK_ITEMS_BY_ORDER: Record<string, ShoppingItemDto[]> = {
       required_amount: 500,
       stock_amount: 200,
       to_buy_amount: 300,
-      price_per_unit: 480,
-      status: 'buy_more',
+      package_weight: 1000,
+      purchase_price: 480,
+      status: 'partial',
     },
     {
       id: 's3',
@@ -41,8 +50,9 @@ const MOCK_ITEMS_BY_ORDER: Record<string, ShoppingItemDto[]> = {
       required_amount: 250,
       stock_amount: 0,
       to_buy_amount: 250,
-      price_per_unit: 620,
-      status: 'buy_from_scratch',
+      package_weight: 1000,
+      purchase_price: 620,
+      status: 'out_of_stock',
     },
   ],
   'ord-2': [
@@ -53,8 +63,9 @@ const MOCK_ITEMS_BY_ORDER: Record<string, ShoppingItemDto[]> = {
       required_amount: 1000,
       stock_amount: 400,
       to_buy_amount: 600,
-      price_per_unit: 320,
-      status: 'buy_more',
+      package_weight: 1000,
+      purchase_price: 320,
+      status: 'partial',
     },
     {
       id: 's5',
@@ -63,8 +74,9 @@ const MOCK_ITEMS_BY_ORDER: Record<string, ShoppingItemDto[]> = {
       required_amount: 400,
       stock_amount: 0,
       to_buy_amount: 400,
-      price_per_unit: 320,
-      status: 'buy_from_scratch',
+      package_weight: 1000,
+      purchase_price: 320,
+      status: 'out_of_stock',
     },
     {
       id: 's6',
@@ -73,7 +85,8 @@ const MOCK_ITEMS_BY_ORDER: Record<string, ShoppingItemDto[]> = {
       required_amount: 150,
       stock_amount: 300,
       to_buy_amount: 0,
-      price_per_unit: 450,
+      package_weight: 1000,
+      purchase_price: 450,
       status: 'in_stock',
     },
   ],
@@ -84,83 +97,108 @@ const STATUS_BADGE: Record<DeficitStatus, { label: string; className: string }> 
     label: 'В наличии',
     className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
-  buy_more: {
+  partial: {
     label: 'Докупить',
     className: 'bg-amber-50 text-amber-700 border-amber-200',
   },
-  buy_from_scratch: {
+  out_of_stock: {
     label: 'Купить с нуля',
     className: 'bg-rose-50 text-rose-700 border-rose-200',
   },
 };
 
-export function PurchasesPage() {
-  const [orders, setOrders] = useState<OrderOptionDto[]>(MOCK_ORDERS);
-  const [selectedOrderId, setSelectedOrderId] = useState<string>(MOCK_ORDERS.at(0)?.id ?? 'ord-1');
-  const [items, setItems] = useState<ShoppingItemDto[]>(MOCK_ITEMS_BY_ORDER['ord-1']);
-  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+function estimate(item: ShoppingItemInput): ShoppingItemDto {
+  const deficit = Math.round(item.to_buy_amount * 100);
+  const packageWeight = Math.round(item.package_weight * 100);
+  const packs = packageWeight > 0 ? Math.ceil(deficit / packageWeight) : 0;
 
-  const loadItemsForOrder = (orderId: string) => {
-    if (import.meta.env.VITE_MOCK_AUTH === 'true') {
-      setItems(MOCK_ITEMS_BY_ORDER[orderId] || []);
+  return {
+    ...item,
+    packs_to_buy: packs,
+    leftover_grams: packs > 0 ? (packs * packageWeight - deficit) / 100 : 0,
+    estimated_cost: (packs * Math.round(item.purchase_price * 100)) / 100,
+  };
+}
+
+function shoppingList(items: ShoppingItemDto[]): ShoppingListDto {
+  return {
+    items,
+    total_estimated_cost: items.reduce((sum, item) => sum + item.estimated_cost, 0),
+  };
+}
+
+export function PurchasesPage() {
+  const [orders, setOrders] = useState<OrderOptionDto[]>(MOCK_AUTH ? MOCK_ORDERS : []);
+  const [selectedOrderId, setSelectedOrderId] = useState(MOCK_AUTH ? MOCK_ORDERS[0].id : '');
+  const [shopping, setShopping] = useState(() =>
+    MOCK_AUTH ? shoppingList(MOCK_ITEMS_BY_ORDER[MOCK_ORDERS[0].id].map(estimate)) : EMPTY_LIST
+  );
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const shoppingRequest = useRef(0);
+  const { items, total_estimated_cost: totalCost } = shopping;
+
+  const loadItemsForOrder = useCallback(async (orderId: string) => {
+    setErrorMessage(null);
+    if (MOCK_AUTH) {
+      setShopping(shoppingList((MOCK_ITEMS_BY_ORDER[orderId] ?? []).map(estimate)));
       return;
     }
 
-    purchasesApi
-      .getShoppingListByOrder(orderId)
-      .then(setItems)
-      .catch(() => {
-        setItems(MOCK_ITEMS_BY_ORDER[orderId] || []);
-      });
-  };
+    const requestId = ++shoppingRequest.current;
+    setShopping(EMPTY_LIST);
+    try {
+      const result = await purchasesApi.getShoppingListByOrder(orderId);
+      if (requestId === shoppingRequest.current) setShopping(result);
+    } catch {
+      if (requestId === shoppingRequest.current) {
+        setErrorMessage('Не удалось загрузить расчёт закупки');
+      }
+    }
+  }, []);
 
   useEffect(() => {
-    if (import.meta.env.VITE_MOCK_AUTH === 'true') return;
+    if (MOCK_AUTH) return;
 
+    let active = true;
     purchasesApi
       .getOrdersForShopping()
       .then((data) => {
+        if (!active) return;
+        setOrders(data);
         const firstOrder = data.at(0);
         if (firstOrder) {
-          setOrders(data);
           setSelectedOrderId(firstOrder.id);
-          loadItemsForOrder(firstOrder.id);
+          void loadItemsForOrder(firstOrder.id);
         }
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => {
+        if (active) setErrorMessage('Не удалось загрузить заказы');
+      });
+
+    return () => {
+      active = false;
+      shoppingRequest.current += 1;
+    };
+  }, [loadItemsForOrder]);
 
   const handleOrderChange = (orderId: string) => {
     setSelectedOrderId(orderId);
-    loadItemsForOrder(orderId);
+    void loadItemsForOrder(orderId);
   };
 
-  const handleAmountChange = (id: string, value: number) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, to_buy_amount: Math.max(0, value) } : item
-      )
-    );
-  };
-
-  const handlePriceChange = (id: string, value: number) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, price_per_unit: Math.max(0, value) } : item
-      )
+  const updateItem = (id: string, fields: Partial<Pick<ShoppingItemDto, 'to_buy_amount' | 'purchase_price'>>) => {
+    setShopping((previous) =>
+      shoppingList(previous.items.map((item) =>
+        item.id === id ? estimate({ ...item, ...fields }) : item
+      ))
     );
   };
 
   const handleReset = () => {
-    loadItemsForOrder(selectedOrderId);
+    if (selectedOrderId) void loadItemsForOrder(selectedOrderId);
   };
 
-  const totalCost = useMemo(() => {
-    return items.reduce((sum, item) => {
-      const factor = item.unit === 'шт' ? item.to_buy_amount : item.to_buy_amount / 1000;
-      return sum + item.price_per_unit * factor;
-    }, 0);
-  }, [items]);
   return (
     <div className="max-w-6xl mx-auto">
       {/* Шапка страницы */}
@@ -194,6 +232,7 @@ export function PurchasesPage() {
             onChange={(e) => handleOrderChange(e.target.value)}
             className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm font-medium text-[#1E293B] focus:bg-white focus:outline-none focus:border-[#F28C38]"
           >
+            {orders.length === 0 && <option value="">Нет новых заказов</option>}
             {orders.map((order) => (
               <option key={order.id} value={order.id}>
                 {order.label}
@@ -206,7 +245,7 @@ export function PurchasesPage() {
           <div className="rounded-xl bg-[#FFF6EE] border border-[#F58220]/20 px-5 py-2.5">
             <div className="text-xs text-gray-500">Итоговая сумма закупки</div>
             <div className="text-2xl font-bold text-[#EC7E27]">
-              {Math.round(totalCost)} ₽
+              {priceFormat.format(totalCost)} ₽
             </div>
           </div>
 
@@ -220,6 +259,8 @@ export function PurchasesPage() {
         </div>
       </div>
 
+      {errorMessage && <p role="alert" className="mb-4 text-sm text-red-600">{errorMessage}</p>}
+
       {/* Таблица расчёта закупки */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
@@ -231,16 +272,13 @@ export function PurchasesPage() {
                 <th className="py-3.5 px-4 text-right">На складе</th>
                 <th className="py-3.5 px-4">Статус</th>
                 <th className="py-3.5 px-4 text-right">Докупить (объём)</th>
-                <th className="py-3.5 px-4 text-right">Цена (₽ / кг или шт)</th>
+                <th className="py-3.5 px-4 text-right">Цена за упаковку (₽)</th>
                 <th className="py-3.5 px-5 text-right">Сумма</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {items.map((item) => {
                 const badge = STATUS_BADGE[item.status];
-                const factor =
-                  item.unit === 'шт' ? item.to_buy_amount : item.to_buy_amount / 1000;
-                const rowSum = Math.round(item.price_per_unit * factor);
 
                 return (
                   <tr key={item.id} className="hover:bg-gray-50/60 transition-colors">
@@ -260,7 +298,7 @@ export function PurchasesPage() {
                       <span
                         className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${badge.className}`}
                       >
-                        {badge.label}
+                        {item.status_label ?? badge.label}
                       </span>
                     </td>
 
@@ -269,12 +307,12 @@ export function PurchasesPage() {
                         <input
                           type="number"
                           min={0}
-                          step="any"
+                          step={0.01}
                           placeholder="0"
                           value={item.to_buy_amount === 0 ? '' : item.to_buy_amount}
                           onChange={(e) => {
                             const raw = e.target.value;
-                            handleAmountChange(item.id, raw === '' ? 0 : Number(raw));
+                            updateItem(item.id, { to_buy_amount: Math.max(0, Number(raw)) });
                           }}
                           className="w-24 h-9 px-2.5 rounded-lg border border-gray-200 bg-[#F8FAFC] text-right font-semibold text-[#1E293B] placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38]"
                         />
@@ -289,12 +327,12 @@ export function PurchasesPage() {
                         <input
                           type="number"
                           min={0}
-                          step="any"
+                          step={0.01}
                           placeholder="0"
-                          value={item.price_per_unit === 0 ? '' : item.price_per_unit}
+                          value={item.purchase_price === 0 ? '' : item.purchase_price}
                           onChange={(e) => {
                             const raw = e.target.value;
-                            handlePriceChange(item.id, raw === '' ? 0 : Number(raw));
+                            updateItem(item.id, { purchase_price: Math.max(0, Number(raw)) });
                           }}
                           className="w-24 h-9 px-2.5 rounded-lg border border-gray-200 bg-[#F8FAFC] text-right font-semibold text-[#1E293B] placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38]"
                         />
@@ -303,7 +341,12 @@ export function PurchasesPage() {
                     </td>
 
                     <td className="py-4 px-5 text-right font-bold text-[#1E293B]">
-                      {rowSum} ₽
+                      {priceFormat.format(item.estimated_cost)} ₽
+                      {item.packs_to_buy > 0 && (
+                        <div className="text-xs font-normal text-gray-500">
+                          Упаковок: {item.packs_to_buy}, остаток: {item.leftover_grams} {item.unit}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -320,7 +363,7 @@ export function PurchasesPage() {
         onConfirm={() => setIsInfoModalOpen(false)}
         variant="info"
         title="Расчёт закупки готов"
-        description={`Итоговая сумма закупки по выбранному заказу: ${Math.round(totalCost)} ₽. В текущей версии складские остатки не списываются автоматически.`}
+        description={`Итоговая сумма закупки по выбранному заказу: ${priceFormat.format(totalCost)} ₽. В текущей версии складские остатки не списываются автоматически.`}
         confirmText="Понятно"
       />
     </div>
