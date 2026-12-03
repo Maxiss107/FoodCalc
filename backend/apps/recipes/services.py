@@ -1,13 +1,62 @@
 from uuid import UUID
 
 from django.db import transaction
-from django.db.models import Q, QuerySet
+from django.db.models import Prefetch, Q, QuerySet, RestrictedError
 from ninja.errors import HttpError
 
 from apps.accounts.models import User
 from apps.catalog.models import Ingredient
-from apps.recipes.models import Recipe, RecipeIngredient
-from apps.recipes.schemas import RecipeCreateSchema, RecipeUpdateSchema
+from apps.recipes.models import (
+    USED_COMPONENT_MESSAGE,
+    Recipe,
+    RecipeIngredient,
+    recipe_path_exists,
+)
+from apps.recipes.schemas import (
+    RecipeCreateSchema,
+    RecipeIngredientCreateSchema,
+    RecipeUpdateSchema,
+)
+
+
+def _recipes_with_items() -> QuerySet[Recipe]:
+    return Recipe.objects.prefetch_related(
+        Prefetch(
+            "recipe_ingredients",
+            queryset=RecipeIngredient.objects.select_related("ingredient", "sub_recipe"),
+            to_attr="prefetched_items",
+        )
+    )
+
+
+def _replace_recipe_items(
+    recipe: Recipe, user: User, items: list[RecipeIngredientCreateSchema]
+) -> None:
+    accessible = Q(owner=user) | Q(owner__is_system=True)
+    ingredient_ids = {item.ingredient_id for item in items if item.ingredient_id is not None}
+    sub_recipe_ids = {item.sub_recipe_id for item in items if item.sub_recipe_id is not None}
+
+    if Ingredient.objects.filter(accessible, id__in=ingredient_ids).count() != len(ingredient_ids):
+        raise HttpError(400, "Один или несколько выбранных ингредиентов не найдены или недоступны.")
+
+    count = Recipe.objects.filter(accessible, id__in=sub_recipe_ids, is_semi_finished=True).count()
+    if count != len(sub_recipe_ids):
+        raise HttpError(400, "Один или несколько выбранных полуфабрикатов недоступны.")
+    if recipe_path_exists(sub_recipe_ids, recipe.id):
+        raise HttpError(400, "Состав рецепта не должен содержать циклы.")
+
+    recipe.recipe_ingredients.all().delete()
+    RecipeIngredient.objects.bulk_create(
+        [
+            RecipeIngredient(
+                recipe=recipe,
+                ingredient_id=item.ingredient_id,
+                sub_recipe_id=item.sub_recipe_id,
+                amount_grams=item.amount_grams,
+            )
+            for item in items
+        ]
+    )
 
 
 def list_recipes(
@@ -22,9 +71,7 @@ def list_recipes(
 
     Поддерживает фильтрацию по типу (полуфабрикаты/блюда) и поиск по названию.
     """
-    qs = Recipe.objects.filter(Q(owner=user) | Q(owner__is_system=True)).prefetch_related(
-        "recipe_ingredients__ingredient"
-    )
+    qs = _recipes_with_items().filter(Q(owner=user) | Q(owner__is_system=True))
 
     if is_semi_finished is not None:
         qs = qs.filter(is_semi_finished=is_semi_finished)
@@ -43,9 +90,7 @@ def get_recipe(user: User, recipe_id: UUID) -> Recipe:
     пользователю или является системным шаблоном.
     """
     recipe = (
-        Recipe.objects.filter(Q(id=recipe_id) & (Q(owner=user) | Q(owner__is_system=True)))
-        .prefetch_related("recipe_ingredients__ingredient")
-        .first()
+        _recipes_with_items().filter(Q(owner=user) | Q(owner__is_system=True), id=recipe_id).first()
     )
     if not recipe:
         raise HttpError(404, "Рецепт не найден.")
@@ -58,19 +103,7 @@ def create_recipe(user: User, data: RecipeCreateSchema) -> Recipe:
     Создает новый рецепт или полуфабрикат с привязанным составом ингредиентов.
     Проверяет доступность всех входящих ингредиентов для пользователя.
     """
-    item_ingredient_ids = [item.ingredient_id for item in data.items]
-    if item_ingredient_ids:
-        accessible_count = (
-            Ingredient.objects.filter(id__in=item_ingredient_ids)
-            .filter(Q(owner=user) | Q(owner__is_system=True))
-            .count()
-        )
-        if accessible_count != len(item_ingredient_ids):
-            raise HttpError(
-                400,
-                "Один или несколько выбранных ингредиентов не найдены или недоступны.",
-            )
-
+    User.objects.select_for_update().get(pk=user.pk)
     recipe = Recipe.objects.create(
         owner=user,
         name=data.name,
@@ -80,12 +113,7 @@ def create_recipe(user: User, data: RecipeCreateSchema) -> Recipe:
         safety_margin_percent=data.safety_margin_percent,
     )
 
-    for item in data.items:
-        RecipeIngredient.objects.create(
-            recipe=recipe,
-            ingredient_id=item.ingredient_id,
-            amount_grams=item.amount_grams,
-        )
+    _replace_recipe_items(recipe, user, data.items)
 
     return get_recipe(user=user, recipe_id=recipe.id)
 
@@ -96,6 +124,8 @@ def update_recipe(user: User, recipe_id: UUID, data: RecipeUpdateSchema) -> Reci
     Обновляет рецепт и его состав (только для личных рецептов пользователя).
     При передаче нового состава `items` текущие позиции заменяются на новые.
     """
+    # Изменения графа рецептов пользователя проверяются по очереди.
+    User.objects.select_for_update().get(pk=user.pk)
     recipe = Recipe.objects.filter(id=recipe_id).first()
     if not recipe:
         raise HttpError(404, "Рецепт не найден.")
@@ -105,42 +135,25 @@ def update_recipe(user: User, recipe_id: UUID, data: RecipeUpdateSchema) -> Reci
             raise HttpError(403, "Запрещено редактировать системный шаблон рецепта.")
         raise HttpError(404, "Рецепт не найден.")
 
-    dumped = data.model_dump(exclude_unset=True)
-    items_data = dumped.pop("items", None)
+    if data.is_semi_finished is False and recipe.sub_recipe_usages.exists():
+        raise HttpError(400, USED_COMPONENT_MESSAGE)
 
-    for field, value in dumped.items():
+    for field, value in data.model_dump(exclude_unset=True, exclude={"items"}).items():
         if value is not None:
             setattr(recipe, field, value)
 
     recipe.save()
 
-    if items_data is not None:
-        item_ingredient_ids = [item["ingredient_id"] for item in items_data]
-        if item_ingredient_ids:
-            accessible_count = (
-                Ingredient.objects.filter(id__in=item_ingredient_ids)
-                .filter(Q(owner=user) | Q(owner__is_system=True))
-                .count()
-            )
-            if accessible_count != len(item_ingredient_ids):
-                raise HttpError(
-                    400,
-                    "Один или несколько выбранных ингредиентов не найдены или недоступны.",
-                )
-
-        recipe.recipe_ingredients.all().delete()
-        for item in items_data:
-            RecipeIngredient.objects.create(
-                recipe=recipe,
-                ingredient_id=item["ingredient_id"],
-                amount_grams=item["amount_grams"],
-            )
+    if data.items is not None:
+        _replace_recipe_items(recipe, user, data.items)
 
     return get_recipe(user=user, recipe_id=recipe.id)
 
 
+@transaction.atomic
 def delete_recipe(user: User, recipe_id: UUID) -> None:
     """Удаляет рецепт пользователя. Системные шаблоны удалять запрещено."""
+    User.objects.select_for_update().get(pk=user.pk)
     recipe = Recipe.objects.filter(id=recipe_id).first()
     if not recipe:
         raise HttpError(404, "Рецепт не найден.")
@@ -150,7 +163,10 @@ def delete_recipe(user: User, recipe_id: UUID) -> None:
             raise HttpError(403, "Запрещено удалять системный шаблон рецепта.")
         raise HttpError(404, "Рецепт не найден.")
 
-    recipe.delete()
+    try:
+        recipe.delete()
+    except RestrictedError as error:
+        raise HttpError(409, USED_COMPONENT_MESSAGE) from error
 
 
 def get_recipe_snapshot(user: User, recipe_id: UUID) -> dict:
@@ -167,6 +183,7 @@ def copy_template_recipe(user: User, recipe_id: UUID) -> Recipe:
     """
     Копирует системный шаблон рецепта в личную книгу рецептов пользователя.
     """
+    User.objects.select_for_update().get(pk=user.pk)
     template = Recipe.objects.filter(id=recipe_id).prefetch_related("recipe_ingredients").first()
     if not template or not getattr(template.owner, "is_system", False):
         raise HttpError(404, "Системный шаблон рецепта не найден.")
@@ -184,6 +201,7 @@ def copy_template_recipe(user: User, recipe_id: UUID) -> Recipe:
         RecipeIngredient.objects.create(
             recipe=new_recipe,
             ingredient_id=item.ingredient_id,
+            sub_recipe_id=item.sub_recipe_id,
             amount_grams=item.amount_grams,
         )
 
