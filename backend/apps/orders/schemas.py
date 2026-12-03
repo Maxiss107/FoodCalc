@@ -12,11 +12,13 @@ from apps.recipes.schemas import RecipeSnapshotSchema
 
 class OrderItemCreateSchema(Schema):
     recipe_id: UUID
+    weight_grams: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
 
 
 class OrderItemOut(Schema):
     id: UUID
     recipe_id: UUID | None = None
+    weight_grams: Decimal | None = None
     recipe_title_snapshot: str
     unit_cost_snapshot: Decimal
     recipe_snapshot: RecipeSnapshotSchema | dict[str, Any]
