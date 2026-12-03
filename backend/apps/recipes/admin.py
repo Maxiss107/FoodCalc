@@ -7,8 +7,9 @@ class RecipeIngredientInline(admin.TabularInline):
     """Встроенное редактирование состава рецепта прямо на странице карточки рецепта."""
 
     model = RecipeIngredient
+    fk_name = "recipe"
     extra = 1
-    autocomplete_fields = ("ingredient",)
+    autocomplete_fields = ("ingredient", "sub_recipe")
 
 
 @admin.register(Recipe)
@@ -49,10 +50,11 @@ class RecipeIngredientAdmin(admin.ModelAdmin):
     list_display = (
         "recipe",
         "ingredient",
+        "sub_recipe",
         "amount_grams",
         "cost",
         "created_at",
     )
     list_filter = ("recipe", "ingredient")
-    search_fields = ("recipe__name", "ingredient__name")
+    search_fields = ("recipe__name", "ingredient__name", "sub_recipe__name")
     readonly_fields = ("id", "cost", "created_at", "updated_at")
