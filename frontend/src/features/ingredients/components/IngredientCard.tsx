@@ -1,5 +1,102 @@
-import { Sparkles } from "lucide-react";
-import type { Ingredient } from "../types/ingredient";
-interface Props{ingredient:Ingredient;onEdit?:(ingredient:Ingredient)=>void;onDelete?:(ingredient:Ingredient)=>void}
-const tones=["peach","blue","lavender","green"];
-export default function IngredientCard({ingredient,onEdit,onDelete}:Props){return <article className="ingredient-card"><div className={`ingredient-symbol ${tones[(ingredient.id-1)%tones.length]}`}><Sparkles size={21} fill="currentColor" strokeWidth={1.2}/></div><div className="ingredient-details"><h3>{ingredient.name}</h3><span>{ingredient.caloriesPer100g} ккал / 100 г</span></div><div className="ingredient-nutrient">{ingredient.nutrientLabel}</div>{(onEdit||onDelete)&&<div className="ingredient-actions">{onEdit&&<button type="button" onClick={()=>onEdit(ingredient)} aria-label="Редактировать">✎</button>}{onDelete&&<button type="button" onClick={()=>onDelete(ingredient)} aria-label="Удалить">×</button>}</div>}</article>}
+import { Sparkles, Pencil, Trash2 } from 'lucide-react';
+import type { Ingredient } from '../types/ingredient';
+
+interface Props {
+  ingredient: Ingredient;
+  onSelect?: (ingredient: Ingredient) => void;
+  onEdit?: (ingredient: Ingredient) => void;
+  onDelete?: (ingredient: Ingredient) => void;
+}
+
+const tones = [
+  'bg-orange-50 text-[#EC7E27]',
+  'bg-sky-50 text-sky-600',
+  'bg-violet-50 text-violet-600',
+  'bg-emerald-50 text-emerald-600',
+];
+
+export default function IngredientCard({
+  ingredient,
+  onSelect,
+  onEdit,
+  onDelete,
+}: Props) {
+  const unit = ingredient.unit || 'г';
+  const priceLabel = unit === 'шт' ? 'шт' : unit === 'мл' ? 'л' : 'кг';
+
+  return (
+    <article
+      onClick={() => onSelect?.(ingredient)}
+      className="group bg-white rounded-2xl border border-gray-200 p-4 hover:border-[#F28C38]/60 hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between gap-3"
+    >
+      {/* Верхняя часть: иконка, название, цена и кнопки */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              tones[(ingredient.id - 1) % tones.length]
+            }`}
+          >
+            <Sparkles size={19} fill="currentColor" strokeWidth={1.2} />
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-[#1E293B] truncate group-hover:text-[#EC7E27] transition-colors">
+              {ingredient.name}
+            </h3>
+            <div className="text-xs text-gray-500 mt-0.5 flex flex-wrap items-center gap-x-2">
+              <span className="font-semibold text-[#1E293B]">
+                {ingredient.pricePerUnit} ₽ / {priceLabel}
+              </span>
+              <span>·</span>
+              <span>
+                Остаток: <b>{ingredient.stockAmount} {unit}</b>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Кнопки редактирования и удаления */}
+        <div
+          className="flex items-center gap-1 shrink-0"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {onEdit && (
+            <button
+              type="button"
+              onClick={() => onEdit(ingredient)}
+              title="Редактировать ингредиент"
+              aria-label="Редактировать"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-orange-50 hover:text-[#EC7E27] transition cursor-pointer"
+            >
+              <Pencil size={15} />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(ingredient)}
+              title="Удалить ингредиент"
+              aria-label="Удалить"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+            >
+              <Trash2 size={15} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Нижняя часть: полное КБЖУ на 100 г */}
+      <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+        <span className="font-semibold text-[#1E293B]">
+          {ingredient.caloriesPer100g} ккал / 100 {unit === 'шт' ? 'шт' : 'г'}
+        </span>
+        <span>
+          Б: <b className="text-gray-700">{ingredient.proteinsPer100g}</b> · Ж:{' '}
+          <b className="text-gray-700">{ingredient.fatsPer100g}</b> · У:{' '}
+          <b className="text-gray-700">{ingredient.carbsPer100g}</b>
+        </span>
+      </div>
+    </article>
+  );
+}

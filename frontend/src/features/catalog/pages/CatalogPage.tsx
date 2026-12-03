@@ -1,12 +1,21 @@
-import { useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Search, PackageOpen, Trash2, Clock } from 'lucide-react';
 
-import CatalogTabs, { type CatalogTab } from "../components/CatalogTabs";
-import IngredientList from "../../ingredients/components/IngredientList";
-import type { Ingredient } from "../../ingredients/types/ingredient";
-import { demoIngredients, demoRecipes } from "../testing/demoData";
+import CatalogTabs, { type CatalogTab } from '../components/CatalogTabs';
+import IngredientList from '../../ingredients/components/IngredientList';
+import type { Ingredient } from '../../ingredients/types/ingredient';
+import {
+  demoIngredients,
+  getDemoRecipes,
+  removeDemoRecipe,
+  type DemoRecipe,
+} from '../testing/demoData';
+import { recipesApi } from '../../../services/recipesApi';
+import { Modal } from '../../../components/ui/Modal';
+import { ConfirmModal } from '../../../components/ui/ConfirmModal';
 
-import "./catalog.css";
+import './catalog.css';
 
 interface CatalogPageProps {
   ingredients?: Ingredient[];
@@ -16,178 +25,329 @@ interface CatalogPageProps {
 }
 
 const ingredientCategories = [
-  "Овощи",
-  "Фрукты",
-  "Молочные",
-  "Мясо и рыба",
-  "Крупы",
+  'Овощи',
+  'Фрукты',
+  'Молочные',
+  'Мясо и рыба',
+  'Крупы',
 ];
 
 const recipeCategories = [
-  "Завтраки",
-  "Обеды",
-  "Ужины",
-  "Десерты",
-  "Перекусы",
+  'Завтраки',
+  'Обеды',
+  'Ужины',
+  'Десерты',
+  'Перекусы',
 ];
 
 export default function CatalogPage({
-  ingredients = demoIngredients,
+  ingredients: initialIngredients = demoIngredients,
   onAddIngredient,
   onEditIngredient,
   onDeleteIngredient,
 }: CatalogPageProps) {
-  const [activeTab, setActiveTab] = useState<CatalogTab>("ingredients");
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
+  const navigate = useNavigate();
+  const [items, setItems] = useState<Ingredient[]>(initialIngredients);
+  const [recipes, setRecipes] = useState<DemoRecipe[]>(() => getDemoRecipes());
+  const [activeTab, setActiveTab] = useState<CatalogTab>('ingredients');
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
 
-  const normalizedSearch = search.trim().toLocaleLowerCase("ru-RU");
+  const [selectedIngredient, setSelectedIngredient] = useState<Ingredient | null>(null);
+  const [ingredientToDelete, setIngredientToDelete] = useState<Ingredient | null>(null);
+  const [selectedRecipe, setSelectedRecipe] = useState<DemoRecipe | null>(null);
+  const [recipeToDelete, setRecipeToDelete] = useState<DemoRecipe | null>(null);
+
+  useEffect(() => {
+    if (import.meta.env.VITE_MOCK_AUTH === 'true') return;
+
+    recipesApi
+      .getIngredients()
+      .then((data) => {
+        setItems(
+          data.map((item, idx) => ({
+            id: Number(item.id) || idx + 1,
+            name: item.name,
+            category: 'Общее',
+            unit: item.unit || 'г',
+            pricePerUnit:
+              item.package_weight > 0
+                ? Math.round((item.purchase_price / item.package_weight) * 1000)
+                : item.purchase_price,
+            stockAmount: item.stock_amount ?? 0,
+            caloriesPer100g: item.calories ?? 0,
+            proteinsPer100g: item.proteins ?? 0,
+            fatsPer100g: item.fats ?? 0,
+            carbsPer100g: item.carbs ?? 0,
+          }))
+        );
+      })
+      .catch((err) => console.error('Ошибка загрузки ингредиентов:', err));
+
+    recipesApi
+      .getRecipes()
+      .then((data) => {
+        const tones = ['peach', 'blue', 'green'];
+        setRecipes(
+          data.map((rec, idx) => ({
+            id: String(rec.id),
+            name: rec.title,
+            category: rec.category || 'Обеды',
+            minutes: rec.cooking_time ?? 30,
+            outputWeight: rec.output_weight,
+            cost: Math.round(rec.total_cost ?? 0),
+            calories: Math.round(rec.calories_per_100g ?? 0),
+            proteins: rec.proteins_per_100g ?? 0,
+            fats: rec.fats_per_100g ?? 0,
+            carbs: rec.carbs_per_100g ?? 0,
+            tone: tones[idx % tones.length],
+            ingredients: (rec.ingredients ?? []).map((ing, i) => ({
+              ingredientId: Number(ing.ingredient_id) || i + 1,
+              name: ing.ingredient_name || `Ингредиент #${ing.ingredient_id}`,
+              amount: ing.amount,
+              unit: ing.unit || 'г',
+              caloriesPer100g: ing.calories_per_100g ?? 0,
+              proteinsPer100g: ing.proteins_per_100g ?? 0,
+              fatsPer100g: ing.fats_per_100g ?? 0,
+              carbsPer100g: ing.carbs_per_100g ?? 0,
+            })),
+          }))
+        );
+      })
+      .catch((err) => console.error('Ошибка загрузки рецептов:', err));
+  }, []);
+
+  const normalizedSearch = search.trim().toLocaleLowerCase('ru-RU');
 
   const filteredIngredients = useMemo(
     () =>
-      ingredients.filter((ingredient) => {
+      items.filter((ingredient) => {
         const matchesName = ingredient.name
-          .toLocaleLowerCase("ru-RU")
+          .toLocaleLowerCase('ru-RU')
           .includes(normalizedSearch);
-
-        const matchesCategory =
-          !category || ingredient.category === category;
-
+        const matchesCategory = !category || ingredient.category === category;
         return matchesName && matchesCategory;
       }),
-    [ingredients, normalizedSearch, category],
+    [items, normalizedSearch, category]
   );
 
   const filteredRecipes = useMemo(
     () =>
-      demoRecipes.filter((recipe) =>
-        recipe.name
-          .toLocaleLowerCase("ru-RU")
-          .includes(normalizedSearch),
-      ),
-    [normalizedSearch],
+      recipes.filter((recipe) => {
+        const matchesName = recipe.name
+          .toLocaleLowerCase('ru-RU')
+          .includes(normalizedSearch);
+        const matchesCategory = !category || recipe.category === category;
+        return matchesName && matchesCategory;
+      }),
+    [recipes, normalizedSearch, category]
   );
 
   const categories =
-    activeTab === "ingredients"
-      ? ingredientCategories
-      : recipeCategories;
+    activeTab === 'ingredients' ? ingredientCategories : recipeCategories;
 
   const handleTabChange = (tab: CatalogTab) => {
     setActiveTab(tab);
-    setSearch("");
-    setCategory("");
+    setSearch('');
+    setCategory('');
   };
 
-  const handleAddIngredient = () => {
+  const handleAddClick = () => {
     if (onAddIngredient) {
       onAddIngredient();
       return;
     }
-
-    window.alert("Подключите модальное окно из задачи Глеба.");
+    window.alert('Здесь откроется модальное окно добавления ингредиента (задача Глеба).');
   };
 
+  const handleEditClick = (item: Ingredient) => {
+    setSelectedIngredient(null);
+    if (onEditIngredient) {
+      onEditIngredient(item);
+      return;
+    }
+    window.alert(`Здесь откроется модальное окно редактирования «${item.name}» (задача Глеба).`);
+  };
+
+  const handleConfirmDeleteIngredient = () => {
+    if (!ingredientToDelete) return;
+    const target = ingredientToDelete;
+
+    setItems((prev) => prev.filter((i) => i.id !== target.id));
+    onDeleteIngredient?.(target);
+    if (selectedIngredient?.id === target.id) {
+      setSelectedIngredient(null);
+    }
+    setIngredientToDelete(null);
+
+    if (import.meta.env.VITE_MOCK_AUTH !== 'true') {
+      recipesApi
+        .deleteIngredient(target.id)
+        .catch((err) => console.error('Ошибка удаления ингредиента:', err));
+    }
+  };
+
+  const handleConfirmDeleteRecipe = () => {
+    if (!recipeToDelete) return;
+    const target = recipeToDelete;
+
+    setRecipes((prev) => prev.filter((r) => r.id !== target.id));
+    if (import.meta.env.VITE_MOCK_AUTH === 'true') {
+      removeDemoRecipe(target.id);
+    } else {
+      recipesApi
+        .deleteRecipe(target.id)
+        .catch((err) => console.error('Ошибка удаления рецепта:', err));
+    }
+
+    if (selectedRecipe?.id === target.id) {
+      setSelectedRecipe(null);
+    }
+    setRecipeToDelete(null);
+  };
   return (
-    <main className="catalog-page">
-      <div className="catalog-heading">
-        <h1>
-          {activeTab === "ingredients"
-            ? "Каталог ингредиентов"
-            : "Каталог рецептов"}
-        </h1>
+    <main className="max-w-6xl mx-auto flex flex-col h-[calc(100vh-110px)]">
+      {/* Фиксированная шапка каталога (не уезжает при прокрутке списка) */}
+      <div className="shrink-0">
+        <div className="mb-5">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B]">
+            {activeTab === 'ingredients'
+              ? 'Каталог ингредиентов'
+              : 'Каталог рецептов'}
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">
+            {activeTab === 'ingredients'
+              ? 'Управляйте базой продуктов, ценами закупки и складскими остатками'
+              : 'Готовые технологические карты с расчётом себестоимости и КБЖУ'}
+          </p>
+        </div>
 
-        <p>
-          {activeTab === "ingredients"
-            ? "Составляйте рецепты и следите за пищевой ценностью"
-            : "Идеи для вкусного и сбалансированного меню"}
-        </p>
+        {/* Строка поиска и главная кнопка */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
+          <label className="relative flex-1 flex items-center">
+            <Search size={17} className="absolute left-3.5 text-gray-400 pointer-events-none" />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={
+                activeTab === 'ingredients'
+                  ? 'Найти ингредиент...'
+                  : 'Найти рецепт...'
+              }
+              aria-label={
+                activeTab === 'ingredients'
+                  ? 'Поиск ингредиентов'
+                  : 'Поиск рецептов'
+              }
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 bg-white text-sm text-[#1E293B] placeholder:text-gray-400 focus:outline-none focus:border-[#F28C38] focus:ring-2 focus:ring-[#F28C38]/15 transition"
+            />
+          </label>
+
+          {activeTab === 'ingredients' ? (
+            <button
+              type="button"
+              onClick={handleAddClick}
+              className="h-11 px-5 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm shadow-orange-500/20 transition cursor-pointer shrink-0"
+            >
+              <Plus size={17} />
+              <span>Добавить ингредиент</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate('/recipes/new')}
+              className="h-11 px-5 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm shadow-orange-500/20 transition cursor-pointer shrink-0"
+            >
+              <Plus size={17} />
+              <span>Создать рецепт</span>
+            </button>
+          )}
+        </div>
+
+        {/* Нейтральные плашки категорий */}
+        <div className="flex flex-wrap items-center gap-2 mb-5">
+          {categories.map((item) => {
+            const isActive = category === item;
+            return (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() =>
+                  setCategory((currentCategory) =>
+                    currentCategory === item ? '' : item
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+                  isActive
+                    ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-2xs'
+                    : 'bg-gray-100/90 text-gray-600 border-gray-200/80 hover:bg-gray-200/70 hover:text-[#1E293B]'
+                }`}
+              >
+                {item}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Переключатель вкладок */}
+        <div className="mb-4">
+          <CatalogTabs activeTab={activeTab} onChange={handleTabChange} />
+        </div>
+
+        {/* Заголовок секции */}
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-bold text-[#1E293B]">
+            {activeTab === 'ingredients' ? 'Все ингредиенты' : 'Мои рецепты'}
+          </h2>
+          <span className="text-xs font-medium text-gray-400">
+            {activeTab === 'ingredients'
+              ? `${filteredIngredients.length} позиций`
+              : `${filteredRecipes.length} рецептов`}
+          </span>
+        </div>
       </div>
 
-      <div className="catalog-search-row">
-        <label className="search-input">
-          <Search size={16} />
-
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={
-              activeTab === "ingredients"
-                ? "Найти ингредиент..."
-                : "Найти рецепт..."
-            }
-            aria-label={
-              activeTab === "ingredients"
-                ? "Поиск ингредиентов"
-                : "Поиск рецептов"
-            }
-          />
-        </label>
-
-        {activeTab === "ingredients" ? (
-          <button
-            className="add-button"
-            type="button"
-            onClick={handleAddIngredient}
-          >
-            <Plus size={16} />
-            Добавить ингредиент
-          </button>
-        ) : (
-          <button className="add-button" type="button">
-            Найти рецепт
-          </button>
-        )}
-      </div>
-
-      <div className="category-chips">
-        {categories.map((item, index) => (
-          <button
-            key={item}
-            className={`category-chip chip-${index} ${
-              category === item ? "chip-active" : ""
-            }`}
-            type="button"
-            aria-pressed={category === item}
-            onClick={() =>
-              setCategory((currentCategory) =>
-                currentCategory === item ? "" : item,
-              )
-            }
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-
-      <CatalogTabs
-        activeTab={activeTab}
-        onChange={handleTabChange}
-      />
-
-      {activeTab === "ingredients" ? (
-        <>
-          <div className="section-title">
-            <h2>Все ингредиенты</h2>
-            <span>{filteredIngredients.length} позиций</span>
-          </div>
-
+      {/* Локальная прокручиваемая область для карточек (ползунок только здесь) */}
+      <div className="flex-1 overflow-y-auto pr-1.5 pb-4">
+        {activeTab === 'ingredients' ? (
           <IngredientList
             ingredients={filteredIngredients}
-            onEdit={onEditIngredient}
-            onDelete={onDeleteIngredient}
+            onSelect={(item) => setSelectedIngredient(item)}
+            onEdit={handleEditClick}
+            onDelete={(item) => setIngredientToDelete(item)}
           />
-        </>
-      ) : (
-        <>
-          <div className="section-title">
-            <h2>Подборка для вас</h2>
-            <span>{filteredRecipes.length} рецептов</span>
+        ) : filteredRecipes.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-10 flex flex-col items-center justify-center text-center text-gray-500 gap-2">
+            <PackageOpen size={28} className="text-gray-400" />
+            <strong className="text-sm font-semibold text-[#1E293B]">
+              Рецепты не найдены
+            </strong>
+            <span className="text-xs text-gray-400">
+              Попробуйте изменить поисковый запрос или выбранную категорию.
+            </span>
           </div>
-
+        ) : (
           <div className="recipe-grid">
             {filteredRecipes.map((recipe) => (
-              <article className="recipe-card" key={recipe.id}>
+              <article
+                className="recipe-card cursor-pointer relative group"
+                key={recipe.id}
+                onClick={() => setSelectedRecipe(recipe)}
+              >
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRecipeToDelete(recipe);
+                  }}
+                  title="Удалить рецепт"
+                  aria-label="Удалить рецепт"
+                  className="absolute top-3 right-3 z-10 w-8 h-8 rounded-lg bg-white/90 border border-gray-200/80 flex items-center justify-center text-gray-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
+                >
+                  <Trash2 size={15} />
+                </button>
+
                 <div className={`recipe-art ${recipe.tone}`}>
                   <div className="plate">
                     <span />
@@ -201,21 +361,249 @@ export default function CatalogPage({
 
                   <div className="recipe-meta">
                     <span>{recipe.minutes} мин</span>
-                    <strong>{recipe.calories} ккал</strong>
+                    <strong>{recipe.calories} ккал / 100 г</strong>
                   </div>
 
-                  <button type="button">Открыть рецепт</button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/recipes/${recipe.id}/edit`);
+                    }}
+                  >
+                    Редактировать
+                  </button>
                 </div>
               </article>
             ))}
           </div>
+        )}
+      </div>
+      {/* Модалка детального просмотра карточки ингредиента при клике */}
+      <Modal
+        isOpen={Boolean(selectedIngredient)}
+        onClose={() => setSelectedIngredient(null)}
+        title={selectedIngredient?.name ?? 'Карточка ингредиента'}
+        maxWidth="md"
+      >
+        {selectedIngredient && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-gray-500">
+              <span className="px-2.5 py-1 rounded-full bg-gray-100 font-medium text-gray-700">
+                Категория: {selectedIngredient.category}
+              </span>
+              <span>ID #{selectedIngredient.id}</span>
+            </div>
 
-          <p className="recipe-note">
-            Иллюстрации блюд — временные векторные заглушки; замените их
-            фотографиями в финальном контенте.
-          </p>
-        </>
-      )}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-[#FFF6EE] border border-[#F58220]/20 p-3.5">
+                <div className="text-xs text-gray-500">Цена закупки</div>
+                <div className="text-xl font-bold text-[#EC7E27] mt-0.5">
+                  {selectedIngredient.pricePerUnit} ₽ /{' '}
+                  {selectedIngredient.unit === 'шт'
+                    ? 'шт'
+                    : selectedIngredient.unit === 'мл'
+                    ? 'л'
+                    : 'кг'}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#F8FAFC] border border-gray-200 p-3.5">
+                <div className="text-xs text-gray-500">Остаток на складе</div>
+                <div className="text-xl font-bold text-[#1E293B] mt-0.5">
+                  {selectedIngredient.stockAmount} {selectedIngredient.unit || 'г'}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                Пищевая ценность на 100 {selectedIngredient.unit === 'шт' ? 'шт' : 'г'}
+              </div>
+              <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                <div className="rounded-xl bg-gray-50 border border-gray-100 p-2.5">
+                  <div className="text-[11px] text-gray-400">Калории</div>
+                  <div className="font-bold text-[#1E293B] mt-0.5">
+                    {selectedIngredient.caloriesPer100g} ккал
+                  </div>
+                </div>
+                <div className="rounded-xl bg-gray-50 border border-gray-100 p-2.5">
+                  <div className="text-[11px] text-gray-400">Белки</div>
+                  <div className="font-bold text-[#1E293B] mt-0.5">
+                    {selectedIngredient.proteinsPer100g} г
+                  </div>
+                </div>
+                <div className="rounded-xl bg-gray-50 border border-gray-100 p-2.5">
+                  <div className="text-[11px] text-gray-400">Жиры</div>
+                  <div className="font-bold text-[#1E293B] mt-0.5">
+                    {selectedIngredient.fatsPer100g} г
+                  </div>
+                </div>
+                <div className="rounded-xl bg-gray-50 border border-gray-100 p-2.5">
+                  <div className="text-[11px] text-gray-400">Углеводы</div>
+                  <div className="font-bold text-[#1E293B] mt-0.5">
+                    {selectedIngredient.carbsPer100g} г
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = selectedIngredient;
+                  setSelectedIngredient(null);
+                  setIngredientToDelete(target);
+                }}
+                className="h-10 px-4 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              >
+                Удалить
+              </button>
+              <button
+                type="button"
+                onClick={() => handleEditClick(selectedIngredient)}
+                className="h-10 px-5 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+              >
+                Редактировать
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+      {/* Модалка детального просмотра карточки рецепта */}
+      <Modal
+        isOpen={Boolean(selectedRecipe)}
+        onClose={() => setSelectedRecipe(null)}
+        title={selectedRecipe?.name ?? 'Карточка рецепта'}
+        maxWidth="lg"
+      >
+        {selectedRecipe && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+              <span className="px-2.5 py-1 rounded-full bg-gray-100 font-medium text-gray-700">
+                Категория: {selectedRecipe.category}
+              </span>
+              <span className="inline-flex items-center gap-1 font-medium text-gray-600">
+                <Clock size={14} />
+                Среднее время: {selectedRecipe.minutes} мин · Выход: {selectedRecipe.outputWeight} г
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-xl bg-[#FFF6EE] border border-[#F58220]/20 p-3.5">
+                <div className="text-xs text-gray-500">Себестоимость блюда</div>
+                <div className="text-2xl font-bold text-[#EC7E27] mt-0.5">
+                  {selectedRecipe.cost} ₽
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#F8FAFC] border border-gray-200 p-3.5">
+                <div className="text-xs text-gray-500 mb-1.5">КБЖУ на 100 г блюда</div>
+                <div className="grid grid-cols-4 gap-1 text-center text-xs">
+                  <div>
+                    <div className="text-[10px] text-gray-400">Ккал</div>
+                    <div className="font-bold text-[#1E293B]">{selectedRecipe.calories}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-gray-400">Белки</div>
+                    <div className="font-bold text-[#1E293B]">{selectedRecipe.proteins} г</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-gray-400">Жиры</div>
+                    <div className="font-bold text-[#1E293B]">{selectedRecipe.fats} г</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-gray-400">Углеводы</div>
+                    <div className="font-bold text-[#1E293B]">{selectedRecipe.carbs} г</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                Состав ингредиентов
+              </div>
+              <div className="rounded-xl border border-gray-200 divide-y divide-gray-100 overflow-hidden">
+                {selectedRecipe.ingredients.map((ing, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs"
+                  >
+                    <div>
+                      <span className="font-semibold text-[#1E293B]">{ing.name}</span>
+                      <span className="text-gray-400 ml-2">
+                        ({ing.caloriesPer100g} ккал · Б:{ing.proteinsPer100g} Ж:{ing.fatsPer100g} У:{ing.carbsPer100g} на 100 г)
+                      </span>
+                    </div>
+                    <div className="font-bold text-[#1E293B] shrink-0">
+                      {ing.amount} {ing.unit}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = selectedRecipe;
+                  setSelectedRecipe(null);
+                  setRecipeToDelete(target);
+                }}
+                className="h-10 px-4 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              >
+                Удалить
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = selectedRecipe.id;
+                  setSelectedRecipe(null);
+                  navigate(`/recipes/${targetId}/edit`);
+                }}
+                className="h-10 px-5 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+              >
+                Редактировать
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Модалка подтверждения удаления ингредиента */}
+      <ConfirmModal
+        isOpen={Boolean(ingredientToDelete)}
+        onClose={() => setIngredientToDelete(null)}
+        onConfirm={handleConfirmDeleteIngredient}
+        variant="danger"
+        title="Удалить ингредиент?"
+        description={
+          ingredientToDelete
+            ? `Продукт «${ingredientToDelete.name}» будет удалён из вашего каталога.`
+            : ''
+        }
+        confirmText="Удалить"
+        cancelText="Отмена"
+      />
+
+      {/* Модалка подтверждения удаления рецепта */}
+      <ConfirmModal
+        isOpen={Boolean(recipeToDelete)}
+        onClose={() => setRecipeToDelete(null)}
+        onConfirm={handleConfirmDeleteRecipe}
+        variant="danger"
+        title="Удалить рецепт?"
+        description={
+          recipeToDelete
+            ? `Рецепт «${recipeToDelete.name}» будет удалён из вашего каталога.`
+            : ''
+        }
+        confirmText="Удалить"
+        cancelText="Отмена"
+      />
     </main>
   );
 }
