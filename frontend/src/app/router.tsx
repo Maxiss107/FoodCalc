@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { LoginPage } from '../features/auth/pages/LoginPage';
+import CatalogPage from '../features/catalog/pages/CatalogPage';
 import { RecipeConstructorPage } from '../features/recipes/pages/RecipeConstructorPage';
 import { OrdersBoardPage } from '../features/orders/pages/OrdersBoardPage';
 import { PurchasesPage } from '../features/purchases/pages/PurchasesPage';
@@ -27,15 +28,15 @@ export const router = createBrowserRouter([
         children: [
           {
             path: '/catalog',
-            element: <Navigate to="/ingredients" replace />,
+            element: <CatalogPage />,
           },
           {
             path: '/ingredients',
-            element: <div className="text-2xl font-bold">Каталог ингредиентов</div>,
+            element: <Navigate to="/catalog" replace />,
           },
           {
             path: '/recipes',
-            element: <div className="text-2xl font-bold">Каталог рецептов</div>,
+            element: <Navigate to="/catalog" replace />,
           },
           {
             path: '/recipes/new',
