@@ -6,6 +6,7 @@ import { RecipeConstructorPage } from '../features/recipes/pages/RecipeConstruct
 import { OrdersBoardPage } from '../features/orders/pages/OrdersBoardPage';
 import { PurchasesPage } from '../features/purchases/pages/PurchasesPage';
 import { ProtectedRoute } from './ProtectedRoute';
+import { RegisterPage } from '../features/auth/pages/RegisterPage';
 
 export const router = createBrowserRouter([
   {
@@ -18,7 +19,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/register',
-    element: <div className="p-6 text-xl font-semibold">Экран регистрации</div>,
+    element: <RegisterPage />,
   },
   {
     element: <ProtectedRoute />,
