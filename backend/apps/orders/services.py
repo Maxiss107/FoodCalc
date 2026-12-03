@@ -255,6 +255,12 @@ def create_order(user: User, data: OrderCreateSchema) -> Order:
     return get_order(user, order.id)
 
 
+def delete_order(user: User, order_id: UUID) -> None:
+    deleted, _ = Order.objects.filter(id=order_id, owner=user).delete()
+    if not deleted:
+        raise HttpError(404, "Заказ не найден.")
+
+
 def update_order_status(user: User, order_id: UUID, status: Order.Status) -> Order:
     order = get_order(user, order_id)
     order.status = status

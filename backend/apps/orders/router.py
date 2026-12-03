@@ -18,6 +18,7 @@ from apps.orders.schemas import (
 from apps.orders.services import (
     calculate_order_shopping_list,
     create_order,
+    delete_order,
     get_order,
     list_orders,
     save_order_plan_fact,
@@ -41,6 +42,12 @@ def add_order(request: HttpRequest, payload: OrderCreateSchema) -> Status[OrderO
 @router.get("/{order_id}", response={200: OrderOut, 404: ErrorSchema})
 def get_order_detail(request: HttpRequest, order_id: UUID) -> OrderOut:
     return get_order(user=request.auth, order_id=order_id)
+
+
+@router.delete("/{order_id}", response={204: None, 404: ErrorSchema})
+def remove_order(request: HttpRequest, order_id: UUID) -> Status[None]:
+    delete_order(user=request.auth, order_id=order_id)
+    return Status(204, None)
 
 
 @router.patch("/{order_id}/status", response={200: OrderOut, 404: ErrorSchema})

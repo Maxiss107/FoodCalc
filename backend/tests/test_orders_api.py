@@ -8,7 +8,7 @@ from django.test import Client
 from apps.accounts.models import User
 from apps.accounts.services import get_tokens_for_user
 from apps.catalog.models import Ingredient
-from apps.orders.models import Order
+from apps.orders.models import Order, OrderItem
 from apps.recipes.models import Recipe, RecipeIngredient
 
 pytestmark = pytest.mark.django_db
@@ -232,6 +232,38 @@ def test_list_orders_returns_only_own_and_filters_by_status(
     data = response.json()
     assert len(data) == 1
     assert data[0]["customer_name"] == "Готовый"
+
+
+def test_delete_order_removes_its_items(
+    client: Client,
+    user: User,
+    auth_headers: dict[str, str],
+) -> None:
+    recipe, _ = _make_recipe(user)
+    order = _post_order(client, auth_headers, recipe)
+    url = f"/api/orders/{order['id']}"
+
+    response = client.delete(url, **auth_headers)
+
+    assert response.status_code == 204
+    assert not response.content
+    assert not Order.objects.filter(id=order["id"]).exists()
+    assert not OrderItem.objects.filter(order_id=order["id"]).exists()
+    assert Recipe.objects.filter(id=recipe.id).exists()
+    assert client.delete(url, **auth_headers).status_code == 404
+
+
+def test_delete_order_requires_ownership(
+    client: Client,
+    other_user: User,
+    auth_headers: dict[str, str],
+) -> None:
+    order = Order.objects.create(owner=other_user, customer_name="Чужой заказ")
+    url = f"/api/orders/{order.id}"
+
+    assert client.delete(url).status_code == 401
+    assert client.delete(url, **auth_headers).status_code == 404
+    assert Order.objects.filter(id=order.id).exists()
 
 
 def test_patch_status_from_new_to_done(
