@@ -1,4 +1,5 @@
-import { Sparkles, Pencil, Trash2 } from 'lucide-react';
+
+import { Sparkles, Pencil, Trash2, Plus, Minus } from 'lucide-react';
 import type { Ingredient } from '../types/ingredient';
 
 interface Props {
@@ -6,6 +7,7 @@ interface Props {
   onSelect?: (ingredient: Ingredient) => void;
   onEdit?: (ingredient: Ingredient) => void;
   onDelete?: (ingredient: Ingredient) => void;
+  onStockChange?: (ingredient: Ingredient, delta: number) => void;
 }
 
 const tones = [
@@ -20,6 +22,7 @@ export default function IngredientCard({
   onSelect,
   onEdit,
   onDelete,
+  onStockChange,
 }: Props) {
   const unit = ingredient.unit || 'г';
   const priceLabel = unit === 'шт' ? 'шт' : unit === 'мл' ? 'л' : 'кг';
@@ -49,8 +52,39 @@ export default function IngredientCard({
                 {ingredient.pricePerUnit} ₽ / {priceLabel}
               </span>
               <span>·</span>
-              <span>
+
+              {/* Управление остатком */}
+              <span className="flex items-center gap-1.5">
                 Остаток: <b>{ingredient.stockAmount} {unit}</b>
+
+                {onStockChange && (
+                  <span className="inline-flex items-center gap-1 ml-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onStockChange(ingredient, -1);
+                      }}
+                      disabled={ingredient.stockAmount <= 0}
+                      aria-label="Уменьшить остаток"
+                      className="w-6 h-6 rounded-md border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                    >
+                      <Minus size={12} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onStockChange(ingredient, 1);
+                      }}
+                      aria-label="Увеличить остаток"
+                      className="w-6 h-6 rounded-md border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+                    >
+                      <Plus size={12} />
+                    </button>
+                  </span>
+                )}
               </span>
             </div>
           </div>
@@ -72,6 +106,7 @@ export default function IngredientCard({
               <Pencil size={15} />
             </button>
           )}
+
           {onDelete && (
             <button
               type="button"

@@ -16,6 +16,8 @@ import { Modal } from '../../../components/ui/Modal';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal';
 
 import './catalog.css';
+import AddIngredientModal from '../../ingredients/components/AddIngredientModal';
+import type { IngredientFormValues } from '../../ingredients/components/IngredientForm';
 
 interface CatalogPageProps {
   ingredients?: Ingredient[];
@@ -58,6 +60,23 @@ export default function CatalogPage({
   const [selectedRecipe, setSelectedRecipe] = useState<DemoRecipe | null>(null);
   const [recipeToDelete, setRecipeToDelete] = useState<DemoRecipe | null>(null);
 
+  const [isIngredientModalOpen, setIsIngredientModalOpen] = useState(false);
+  const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null);
+  const editingInitialValues: IngredientFormValues | undefined = editingIngredient
+    ? {
+        name: editingIngredient.name,
+        category: editingIngredient.category,
+        purchasePrice: editingIngredient.purchasePrice ?? editingIngredient.pricePerUnit,
+        packageWeight: editingIngredient.packageWeight ?? 1000,
+        stockAmount: editingIngredient.stockAmount,
+        unit: editingIngredient.unit ?? 'г',
+        caloriesPer100g: editingIngredient.caloriesPer100g,
+        proteinsPer100g: editingIngredient.proteinsPer100g,
+        fatsPer100g: editingIngredient.fatsPer100g,
+        carbsPer100g: editingIngredient.carbsPer100g,
+    }
+    : undefined;
+
   useEffect(() => {
     if (import.meta.env.VITE_MOCK_AUTH === 'true') return;
 
@@ -66,7 +85,8 @@ export default function CatalogPage({
       .then((data) => {
         setItems(
           data.map((item, idx) => ({
-            id: Number(item.id) || idx + 1,
+            id: idx + 1,
+            apiId: item.id,
             name: item.name,
             category: 'Общее',
             unit: item.unit || 'г',
@@ -74,6 +94,8 @@ export default function CatalogPage({
               item.package_weight > 0
                 ? Math.round((item.purchase_price / item.package_weight) * 1000)
                 : item.purchase_price,
+            purchasePrice: item.purchase_price,
+            packageWeight: item.package_weight,
             stockAmount: item.stock_amount ?? 0,
             caloriesPer100g: item.calories ?? 0,
             proteinsPer100g: item.proteins ?? 0,
@@ -153,39 +175,68 @@ export default function CatalogPage({
   };
 
   const handleAddClick = () => {
-    if (onAddIngredient) {
-      onAddIngredient();
-      return;
-    }
-    window.alert('Здесь откроется модальное окно добавления ингредиента (задача Глеба).');
-  };
+    setEditingIngredient(null);
+    setIsIngredientModalOpen(true);
+};
 
   const handleEditClick = (item: Ingredient) => {
+    setEditingIngredient(item);
+    setIsIngredientModalOpen(true);
+
     setSelectedIngredient(null);
-    if (onEditIngredient) {
-      onEditIngredient(item);
+};
+
+  const handleStockChange = async (ingredient: Ingredient, delta: number) => {
+  const newStockAmount = Math.max(0, ingredient.stockAmount + delta);
+
+  if (import.meta.env.VITE_MOCK_AUTH !== 'true' && ingredient.apiId) {
+    try {
+      await recipesApi.updateIngredientStock(ingredient.apiId, newStockAmount);
+    } catch (err) {
+      console.error('Ошибка изменения остатка:', err);
       return;
     }
-    window.alert(`Здесь откроется модальное окно редактирования «${item.name}» (задача Глеба).`);
+  }
+
+  const updatedIngredient = {
+    ...ingredient,
+    stockAmount: newStockAmount,
   };
 
-  const handleConfirmDeleteIngredient = () => {
-    if (!ingredientToDelete) return;
-    const target = ingredientToDelete;
+  setItems((prev) =>
+    prev.map((item) =>
+      item.id === ingredient.id ? updatedIngredient : item
+    )
+  );
 
-    setItems((prev) => prev.filter((i) => i.id !== target.id));
-    onDeleteIngredient?.(target);
-    if (selectedIngredient?.id === target.id) {
-      setSelectedIngredient(null);
-    }
-    setIngredientToDelete(null);
+  setSelectedIngredient((prev) =>
+    prev?.id === ingredient.id ? updatedIngredient : prev
+  );
+};
 
-    if (import.meta.env.VITE_MOCK_AUTH !== 'true') {
-      recipesApi
-        .deleteIngredient(target.id)
-        .catch((err) => console.error('Ошибка удаления ингредиента:', err));
+  const handleConfirmDeleteIngredient = async () => {
+  if (!ingredientToDelete) return;
+
+  const target = ingredientToDelete;
+
+  if (import.meta.env.VITE_MOCK_AUTH !== 'true' && target.apiId) {
+    try {
+      await recipesApi.deleteIngredient(target.apiId);
+    } catch (err) {
+      console.error('Ошибка удаления ингредиента:', err);
+      return;
     }
-  };
+  }
+
+  setItems((prev) => prev.filter((item) => item.id !== target.id));
+  onDeleteIngredient?.(target);
+
+  if (selectedIngredient?.id === target.id) {
+    setSelectedIngredient(null);
+  }
+
+  setIngredientToDelete(null);
+};
 
   const handleConfirmDeleteRecipe = () => {
     if (!recipeToDelete) return;
@@ -205,6 +256,82 @@ export default function CatalogPage({
     }
     setRecipeToDelete(null);
   };
+
+  const handleSaveIngredient = async (values: IngredientFormValues) => {
+  const payload = {
+    name: values.name,
+    purchase_price: values.purchasePrice,
+    package_weight: values.packageWeight,
+    stock_amount: values.stockAmount,
+    calories: values.caloriesPer100g,
+    proteins: values.proteinsPer100g,
+    fats: values.fatsPer100g,
+    carbs: values.carbsPer100g,
+  };
+
+  const pricePerUnit = Math.round(
+    (values.purchasePrice / values.packageWeight) * 1000
+  );
+
+  if (editingIngredient) {
+    let apiId = editingIngredient.apiId;
+
+    if (import.meta.env.VITE_MOCK_AUTH !== 'true') {
+      if (!apiId) {
+        throw new Error('Не найден API ID редактируемого ингредиента');
+      }
+
+      try {
+        const saved = await recipesApi.updateIngredient(apiId, payload);
+        apiId = saved.id;
+      } catch (err) {
+        console.error('Ошибка редактирования ингредиента:', err);
+        throw err;
+      }
+    }
+
+    const updatedIngredient: Ingredient = {
+      ...editingIngredient,
+      ...values,
+      apiId,
+      pricePerUnit,
+    };
+
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === editingIngredient.id ? updatedIngredient : item
+      )
+    );
+
+    setSelectedIngredient((prev) =>
+      prev?.id === editingIngredient.id ? updatedIngredient : prev
+    );
+
+    onEditIngredient?.(updatedIngredient);
+  } else {
+    let apiId: string | undefined;
+
+    if (import.meta.env.VITE_MOCK_AUTH !== 'true') {
+      try {
+        const saved = await recipesApi.createIngredient(payload);
+        apiId = saved.id;
+      } catch (err) {
+        console.error('Ошибка создания ингредиента:', err);
+        throw err;
+      }
+    }
+
+    const newIngredient: Ingredient = {
+      id: Math.max(0, ...items.map((item) => item.id)) + 1,
+      apiId,
+      ...values,
+      pricePerUnit,
+    };
+
+    setItems((prev) => [...prev, newIngredient]);
+    onAddIngredient?.();
+  }
+};
   return (
     <main className="max-w-6xl mx-auto flex flex-col h-[calc(100vh-110px)]">
       {/* Фиксированная шапка каталога (не уезжает при прокрутке списка) */}
@@ -316,6 +443,7 @@ export default function CatalogPage({
             onSelect={(item) => setSelectedIngredient(item)}
             onEdit={handleEditClick}
             onDelete={(item) => setIngredientToDelete(item)}
+            onStockChange={handleStockChange}
           />
         ) : filteredRecipes.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-10 flex flex-col items-center justify-center text-center text-gray-500 gap-2">
@@ -603,6 +731,15 @@ export default function CatalogPage({
         }
         confirmText="Удалить"
         cancelText="Отмена"
+      />
+
+      {/* Модалка добавления/редактирования ингредиента */}
+      <AddIngredientModal
+        isOpen={isIngredientModalOpen}
+        onClose={() => setIsIngredientModalOpen(false)}
+        onSave={handleSaveIngredient}
+        key={editingIngredient?.id ?? 'new'}
+        initialValues={editingInitialValues}
       />
     </main>
   );

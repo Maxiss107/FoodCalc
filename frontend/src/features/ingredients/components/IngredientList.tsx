@@ -1,3 +1,4 @@
+
 import { PackageOpen } from 'lucide-react';
 import IngredientCard from './IngredientCard';
 import type { Ingredient } from '../types/ingredient';
@@ -7,6 +8,7 @@ interface Props {
   onSelect?: (item: Ingredient) => void;
   onEdit?: (item: Ingredient) => void;
   onDelete?: (item: Ingredient) => void;
+  onStockChange?: (item: Ingredient, delta: number) => void;
 }
 
 export default function IngredientList({
@@ -14,6 +16,7 @@ export default function IngredientList({
   onSelect,
   onEdit,
   onDelete,
+  onStockChange,
 }: Props) {
   if (!ingredients.length) {
     return (
@@ -38,6 +41,7 @@ export default function IngredientList({
           onSelect={onSelect}
           onEdit={onEdit}
           onDelete={onDelete}
+          onStockChange={onStockChange}
         />
       ))}
     </div>

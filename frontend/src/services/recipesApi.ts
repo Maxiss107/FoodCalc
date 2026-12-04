@@ -1,17 +1,35 @@
+
 import { api } from './api';
 
 export interface IngredientDto {
   id: string;
+  owner_id?: string;
   name: string;
   purchase_price: number;
   package_weight: number;
   stock_amount?: number;
+  price_per_gram?: number;
   unit?: 'г' | 'мл' | 'шт';
   calories?: number;
   proteins?: number;
   fats?: number;
   carbs?: number;
+  created_at?: string;
+  updated_at?: string;
 }
+
+export interface IngredientCreatePayload {
+  name: string;
+  purchase_price: number;
+  package_weight: number;
+  stock_amount: number;
+  calories: number;
+  proteins: number;
+  fats: number;
+  carbs: number;
+}
+
+export type IngredientUpdatePayload = Partial<IngredientCreatePayload>;
 
 export interface RecipeIngredientPayload {
   ingredient_id: string;
@@ -50,6 +68,23 @@ export interface RecipeDto {
 export const recipesApi = {
   async getIngredients() {
     return api.get<IngredientDto[]>('/catalog/ingredients');
+  },
+
+  async createIngredient(payload: IngredientCreatePayload) {
+    return api.post<IngredientDto>('/catalog/ingredients', payload);
+  },
+
+  async updateIngredient(
+    id: string | number,
+    payload: IngredientUpdatePayload,
+  ) {
+    return api.patch<IngredientDto>(`/catalog/ingredients/${id}`, payload);
+  },
+
+  async updateIngredientStock(id: string | number, stockAmount: number) {
+    return api.patch<IngredientDto>(`/catalog/ingredients/${id}`, {
+      stock_amount: stockAmount,
+    });
   },
 
   async deleteIngredient(id: string | number) {
