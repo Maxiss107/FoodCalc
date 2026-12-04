@@ -75,6 +75,14 @@ class OrderItem(CoreModel):
         related_name="order_items",
         verbose_name="Recipe",
     )
+    weight_grams = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        verbose_name="Ordered weight (grams)",
+    )
     recipe_title_snapshot = models.CharField(max_length=255, verbose_name="Recipe title snapshot")
     unit_cost_snapshot = models.DecimalField(
         max_digits=10,

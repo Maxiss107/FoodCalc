@@ -8,7 +8,7 @@ from django.test import Client
 from apps.accounts.models import User
 from apps.accounts.services import get_tokens_for_user
 from apps.catalog.models import Ingredient
-from apps.orders.models import Order
+from apps.orders.models import Order, OrderItem
 from apps.recipes.models import Recipe, RecipeIngredient
 
 pytestmark = pytest.mark.django_db
@@ -108,6 +108,7 @@ def test_create_order_freezes_recipe_snapshot(
     assert order["status"] == "new"
     assert len(order["items"]) == 1
     assert order["items"][0]["recipe_id"] == str(recipe.id)
+    assert order["items"][0]["weight_grams"] is None
     assert order["items"][0]["recipe_title_snapshot"] == "Бисквит"
     assert order["items"][0]["unit_cost_snapshot"] == "22.00"
 
@@ -126,6 +127,87 @@ def test_create_order_freezes_recipe_snapshot(
     assert snapshot["base_cost"] == "20.00"
     assert snapshot["planned_cost"] == "22.00"
     assert snapshot["items"][0]["purchase_price"] == "100.00"
+
+
+def test_order_weight_scales_snapshot_and_shopping(
+    client: Client,
+    user: User,
+    auth_headers: dict[str, str],
+) -> None:
+    recipe, ingredient = _make_recipe(user)
+    recipe.output_weight = Decimal("250.00")
+    recipe.save(update_fields=["output_weight"])
+    ingredient.calories = Decimal("100.00")
+    ingredient.proteins = Decimal("5.00")
+    ingredient.fats = Decimal("2.00")
+    ingredient.carbs = Decimal("10.00")
+    ingredient.save(update_fields=["calories", "proteins", "fats", "carbs"])
+
+    response = client.post(
+        "/api/orders",
+        data=json.dumps(
+            {
+                "customer_name": "Торт",
+                "items": [{"recipe_id": str(recipe.id), "weight_grams": "625.00"}],
+            }
+        ),
+        content_type="application/json",
+        **auth_headers,
+    )
+
+    assert response.status_code == 201
+    order = response.json()
+    item = order["items"][0]
+    snapshot = item["recipe_snapshot"]
+    assert (
+        order["planned_cost"] == item["unit_cost_snapshot"] == snapshot["planned_cost"] == "55.00"
+    )
+    assert item["weight_grams"] == snapshot["total_weight"] == "625.00"
+    assert snapshot["base_cost"] == "50.00"
+    assert snapshot["items"][0]["amount_grams"] == "500.00"
+    assert snapshot["items"][0]["item_cost"] == "50.00"
+    assert snapshot["items"][0]["purchase_price"] == "100.00"
+    assert snapshot["items"][0]["package_weight"] == "1000.00"
+    assert snapshot["nutrition_total"] == {
+        "calories": "500.00",
+        "proteins": "25.00",
+        "fats": "10.00",
+        "carbs": "50.00",
+    }
+    assert snapshot["nutrition_per_100g"]["calories"] == "80.00"
+
+    shopping = client.post(
+        f"/api/orders/{order['id']}/shopping-list",
+        data=json.dumps({}),
+        content_type="application/json",
+        **auth_headers,
+    )
+    assert shopping.status_code == 200
+    assert shopping.json()["items"][0]["required_grams"] == "500.00"
+
+
+@pytest.mark.parametrize("weight", ["0", "-1", "10.001"])
+def test_order_rejects_invalid_weight(
+    client: Client,
+    user: User,
+    auth_headers: dict[str, str],
+    weight: str,
+) -> None:
+    recipe, _ = _make_recipe(user)
+    response = client.post(
+        "/api/orders",
+        data=json.dumps(
+            {
+                "customer_name": "Торт",
+                "items": [{"recipe_id": str(recipe.id), "weight_grams": weight}],
+            }
+        ),
+        content_type="application/json",
+        **auth_headers,
+    )
+
+    assert response.status_code == 422
+    assert not Order.objects.exists()
 
 
 @pytest.mark.parametrize("items_fields", [{}, {"items": []}], ids=["missing", "empty"])
@@ -232,6 +314,38 @@ def test_list_orders_returns_only_own_and_filters_by_status(
     data = response.json()
     assert len(data) == 1
     assert data[0]["customer_name"] == "Готовый"
+
+
+def test_delete_order_removes_its_items(
+    client: Client,
+    user: User,
+    auth_headers: dict[str, str],
+) -> None:
+    recipe, _ = _make_recipe(user)
+    order = _post_order(client, auth_headers, recipe)
+    url = f"/api/orders/{order['id']}"
+
+    response = client.delete(url, **auth_headers)
+
+    assert response.status_code == 204
+    assert not response.content
+    assert not Order.objects.filter(id=order["id"]).exists()
+    assert not OrderItem.objects.filter(order_id=order["id"]).exists()
+    assert Recipe.objects.filter(id=recipe.id).exists()
+    assert client.delete(url, **auth_headers).status_code == 404
+
+
+def test_delete_order_requires_ownership(
+    client: Client,
+    other_user: User,
+    auth_headers: dict[str, str],
+) -> None:
+    order = Order.objects.create(owner=other_user, customer_name="Чужой заказ")
+    url = f"/api/orders/{order.id}"
+
+    assert client.delete(url).status_code == 401
+    assert client.delete(url, **auth_headers).status_code == 404
+    assert Order.objects.filter(id=order.id).exists()
 
 
 def test_patch_status_from_new_to_done(
