@@ -81,7 +81,7 @@ def patch_recipe(
 
 @router.delete(
     "/{recipe_id}",
-    response={204: None, 403: ErrorSchema, 404: ErrorSchema},
+    response={204: None, 403: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema},
     summary="Удалить технологическую карту",
 )
 def remove_recipe(

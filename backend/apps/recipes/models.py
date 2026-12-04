@@ -1,6 +1,9 @@
+from collections.abc import Iterator
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
+from uuid import UUID
 
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -9,6 +12,25 @@ from core.models import CoreModel, OwnedModel
 
 TWO_PLACES = Decimal("0.01")
 HUNDRED = Decimal("100.00")
+USED_COMPONENT_MESSAGE = "Этот полуфабрикат входит в состав другого рецепта."
+
+
+def recipe_path_exists(start_ids: set[UUID], target_id: UUID) -> bool:
+    pending = start_ids
+    visited: set[UUID] = set()
+    while pending:
+        if target_id in pending:
+            return True
+        visited |= pending
+        pending = (
+            set(
+                RecipeIngredient.objects.filter(
+                    recipe_id__in=pending, sub_recipe_id__isnull=False
+                ).values_list("sub_recipe_id", flat=True)
+            )
+            - visited
+        )
+    return False
 
 
 class Recipe(OwnedModel):
@@ -62,6 +84,7 @@ class Recipe(OwnedModel):
     ingredients = models.ManyToManyField(
         Ingredient,
         through="RecipeIngredient",
+        through_fields=("recipe", "ingredient"),
         related_name="recipes",
         verbose_name="Ingredients",
     )
@@ -90,10 +113,16 @@ class Recipe(OwnedModel):
         kind = "Semi-finished" if self.is_semi_finished else "Recipe"
         return f"{self.name} ({kind})"
 
+    def clean(self) -> None:
+        super().clean()
+        if not self.is_semi_finished and self.sub_recipe_usages.exists():
+            raise ValidationError({"is_semi_finished": USED_COMPONENT_MESSAGE})
+
     @property
     def items_list(self) -> list["RecipeIngredient"]:
-        """Возвращает список позиций состава рецепта с предзагруженными ингредиентами."""
-        return list(self.recipe_ingredients.select_related("ingredient").all())
+        if hasattr(self, "prefetched_items"):
+            return self.prefetched_items
+        return list(self.recipe_ingredients.select_related("ingredient", "sub_recipe"))
 
     @property
     def calculated_weight(self) -> Decimal:
@@ -193,6 +222,37 @@ class Recipe(OwnedModel):
             return Decimal("0.00")
         return ((self.total_carbs / weight) * HUNDRED).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
 
+    def _ingredient_amounts(
+        self, factor: Decimal = Decimal("1.00")
+    ) -> Iterator[tuple[Ingredient, Decimal]]:
+        for item in self.items_list:
+            if item.ingredient_id is not None:
+                yield item.ingredient, item.amount_grams * factor
+            else:
+                yield from item.sub_recipe._ingredient_amounts(factor * item.sub_recipe_factor)
+
+    def _snapshot_items(self) -> list[dict[str, str]]:
+        totals: dict[UUID, tuple[Ingredient, Decimal]] = {}
+        for ingredient, amount in self._ingredient_amounts():
+            _, previous = totals.get(ingredient.id, (ingredient, Decimal("0.00")))
+            totals[ingredient.id] = (ingredient, previous + amount)
+
+        return [
+            {
+                "ingredient_id": str(ingredient.id),
+                "ingredient_name": ingredient.name,
+                "amount_grams": str(amount.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)),
+                "purchase_price": str(ingredient.purchase_price),
+                "package_weight": str(ingredient.package_weight),
+                "item_cost": str(
+                    (ingredient.price_per_gram * amount).quantize(
+                        TWO_PLACES, rounding=ROUND_HALF_UP
+                    )
+                ),
+            }
+            for ingredient, amount in totals.values()
+        ]
+
     def to_snapshot(self) -> dict[str, Any]:
         """
         Формирует неизменяемый снимок (snapshot) рецепта и его состава со всеми
@@ -221,28 +281,12 @@ class Recipe(OwnedModel):
                 "fats": str(self.fats_per_100g),
                 "carbs": str(self.carbs_per_100g),
             },
-            "items": [
-                {
-                    "ingredient_id": str(item.ingredient_id),
-                    "ingredient_name": item.ingredient.name,
-                    "amount_grams": str(item.amount_grams),
-                    "purchase_price": str(item.ingredient.purchase_price),
-                    "package_weight": str(item.ingredient.package_weight),
-                    "item_cost": str(item.cost),
-                }
-                for item in self.items_list
-            ],
+            "items": self._snapshot_items(),
         }
 
 
 class RecipeIngredient(CoreModel):
-    """
-    Связующая модель состава рецепта (промежуточная таблица Recipe <-> Ingredient).
-
-    Наследуется от CoreModel (UUID id, created_at, updated_at).
-    Хранит точную граммовку (amount_grams) конкретного ингредиента в рецепте
-    и предоставляет расчетные свойства стоимости и макронутриентов этой позиции.
-    """
+    """Позиция состава с ингредиентом или полуфабрикатом."""
 
     recipe = models.ForeignKey(
         Recipe,
@@ -254,7 +298,17 @@ class RecipeIngredient(CoreModel):
         Ingredient,
         on_delete=models.CASCADE,
         related_name="recipe_usages",
+        null=True,
+        blank=True,
         verbose_name="Ingredient",
+    )
+    sub_recipe = models.ForeignKey(
+        "recipes.Recipe",
+        on_delete=models.RESTRICT,
+        related_name="sub_recipe_usages",
+        null=True,
+        blank=True,
+        verbose_name="Semi-finished recipe",
     )
     amount_grams = models.DecimalField(
         max_digits=10,
@@ -271,6 +325,22 @@ class RecipeIngredient(CoreModel):
                 fields=["recipe", "ingredient"],
                 name="unique_recipe_ingredient",
             ),
+            models.UniqueConstraint(
+                fields=["recipe", "sub_recipe"],
+                name="unique_recipe_sub_recipe",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(ingredient__isnull=False, sub_recipe__isnull=True)
+                    | models.Q(ingredient__isnull=True, sub_recipe__isnull=False)
+                ),
+                name="recipe_item_one_component",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(sub_recipe__isnull=True)
+                | ~models.Q(recipe=models.F("sub_recipe")),
+                name="recipe_item_not_own_sub_recipe",
+            ),
             models.CheckConstraint(
                 condition=models.Q(amount_grams__gt=Decimal("0.00")),
                 name="recipe_ingredient_amount_grams_gt_0",
@@ -278,38 +348,54 @@ class RecipeIngredient(CoreModel):
         )
 
     def __str__(self) -> str:
-        return f"{self.ingredient.name} — {self.amount_grams}g in {self.recipe.name}"
+        component = self.ingredient or self.sub_recipe
+        return f"{component.name if component else ''} — {self.amount_grams}g in {self.recipe.name}"
+
+    def clean(self) -> None:
+        super().clean()
+        if not self.sub_recipe_id or not self.recipe_id:
+            return
+
+        child = self.sub_recipe
+        if not child.is_semi_finished or (
+            child.owner_id != self.recipe.owner_id and not child.owner.is_system
+        ):
+            raise ValidationError({"sub_recipe": "Выбранный полуфабрикат недоступен."})
+        if recipe_path_exists({child.id}, self.recipe_id):
+            raise ValidationError({"sub_recipe": "Состав рецепта не должен содержать циклы."})
+
+    @property
+    def sub_recipe_factor(self) -> Decimal:
+        weight = self.sub_recipe.total_weight
+        return self.amount_grams / weight if weight > 0 else Decimal("0.00")
 
     @property
     def cost(self) -> Decimal:
-        """Расчетная стоимость данного объема ингредиента в рецепте."""
-        raw_cost = self.ingredient.price_per_gram * self.amount_grams
-        return raw_cost.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+        if self.ingredient_id is not None:
+            value = self.ingredient.price_per_gram * self.amount_grams
+        else:
+            value = self.sub_recipe.base_cost * self.sub_recipe_factor
+        return value.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+
+    def _nutrition(self, name: str) -> Decimal:
+        if self.ingredient_id is not None:
+            value = getattr(self.ingredient, name) * self.amount_grams / HUNDRED
+        else:
+            value = getattr(self.sub_recipe, f"total_{name}") * self.sub_recipe_factor
+        return value.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
 
     @property
     def calories(self) -> Decimal:
-        """Калорийность данной граммовки ингредиента (ккал)."""
-        return ((self.ingredient.calories * self.amount_grams) / HUNDRED).quantize(
-            TWO_PLACES, rounding=ROUND_HALF_UP
-        )
+        return self._nutrition("calories")
 
     @property
     def proteins(self) -> Decimal:
-        """Белки в данной граммовке ингредиента (г)."""
-        return ((self.ingredient.proteins * self.amount_grams) / HUNDRED).quantize(
-            TWO_PLACES, rounding=ROUND_HALF_UP
-        )
+        return self._nutrition("proteins")
 
     @property
     def fats(self) -> Decimal:
-        """Жиры в данной граммовке ингредиента (г)."""
-        return ((self.ingredient.fats * self.amount_grams) / HUNDRED).quantize(
-            TWO_PLACES, rounding=ROUND_HALF_UP
-        )
+        return self._nutrition("fats")
 
     @property
     def carbs(self) -> Decimal:
-        """Углеводы в данной граммовке ингредиента (г)."""
-        return ((self.ingredient.carbs * self.amount_grams) / HUNDRED).quantize(
-            TWO_PLACES, rounding=ROUND_HALF_UP
-        )
+        return self._nutrition("carbs")

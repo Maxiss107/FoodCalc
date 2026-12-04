@@ -4,26 +4,33 @@ from typing import Any
 from uuid import UUID
 
 from ninja import Schema
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 
 class RecipeIngredientCreateSchema(Schema):
-    """
-    Pydantic-схема позиции состава рецепта при создании или обновлении.
-    Связывает выбранный ингредиент из каталога с его граммовкой в блюде.
-    """
+    """Позиция из каталога или полуфабрикат с указанной граммовкой."""
 
-    ingredient_id: UUID = Field(
-        ...,
-        description="UUID ингредиента из каталога",
-    )
+    ingredient_id: UUID | None = Field(default=None, description="UUID ингредиента")
+    sub_recipe_id: UUID | None = Field(default=None, description="UUID полуфабриката")
     amount_grams: Decimal = Field(
         ...,
         gt=Decimal("0.00"),
         max_digits=10,
         decimal_places=2,
-        description="Вес ингредиента в рецепте (в граммах)",
+        description="Вес позиции в граммах",
     )
+
+    @model_validator(mode="after")
+    def validate_component(self) -> "RecipeIngredientCreateSchema":
+        if (self.ingredient_id is None) == (self.sub_recipe_id is None):
+            raise ValueError("Укажите один ингредиент или полуфабрикат.")
+        return self
+
+
+def _validate_unique_items(items: list[RecipeIngredientCreateSchema]) -> None:
+    components = {(item.ingredient_id, item.sub_recipe_id) for item in items}
+    if len(components) != len(items):
+        raise ValueError("Повторяющиеся позиции в составе рецепта недопустимы.")
 
 
 class RecipeIngredientOutSchema(Schema):
@@ -33,8 +40,10 @@ class RecipeIngredientOutSchema(Schema):
     """
 
     id: UUID
-    ingredient_id: UUID
-    ingredient_name: str
+    ingredient_id: UUID | None = None
+    ingredient_name: str | None = None
+    sub_recipe_id: UUID | None = None
+    sub_recipe_name: str | None = None
     amount_grams: Decimal
     cost: Decimal
     calories: Decimal
@@ -43,11 +52,16 @@ class RecipeIngredientOutSchema(Schema):
     carbs: Decimal
 
     @staticmethod
-    def resolve_ingredient_name(obj: Any) -> str:
-        """Извлекает название ингредиента из связанной модели Ingredient или словаря."""
+    def resolve_ingredient_name(obj: Any) -> str | None:
         if isinstance(obj, dict):
-            return str(obj.get("ingredient_name", ""))
-        return obj.ingredient.name
+            return obj.get("ingredient_name")
+        return obj.ingredient.name if obj.ingredient_id else None
+
+    @staticmethod
+    def resolve_sub_recipe_name(obj: Any) -> str | None:
+        if isinstance(obj, dict):
+            return obj.get("sub_recipe_name")
+        return obj.sub_recipe.name if obj.sub_recipe_id else None
 
 
 class RecipeCreateSchema(Schema):
@@ -103,10 +117,7 @@ class RecipeCreateSchema(Schema):
     def validate_unique_ingredients(
         cls, value: list[RecipeIngredientCreateSchema]
     ) -> list[RecipeIngredientCreateSchema]:
-        """Запрещает дублирование одного и того же ингредиента в рамках одного рецепта."""
-        seen_ids = [item.ingredient_id for item in value]
-        if len(seen_ids) != len(set(seen_ids)):
-            raise ValueError("Duplicate ingredients are not allowed in a single recipe.")
+        _validate_unique_items(value)
         return value
 
 
@@ -165,11 +176,8 @@ class RecipeUpdateSchema(Schema):
     def validate_optional_unique_ingredients(
         cls, value: list[RecipeIngredientCreateSchema] | None
     ) -> list[RecipeIngredientCreateSchema] | None:
-        """Запрещает дублирование ингредиентов при обновлении состава рецепта."""
         if value is not None:
-            seen_ids = [item.ingredient_id for item in value]
-            if len(seen_ids) != len(set(seen_ids)):
-                raise ValueError("Duplicate ingredients are not allowed in a single recipe.")
+            _validate_unique_items(value)
         return value
 
 

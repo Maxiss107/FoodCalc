@@ -184,3 +184,182 @@ def test_delete_recipe(client: Client, auth_headers: dict[str, str], test_user: 
     response = client.delete(f"/api/recipes/{recipe.id}", **auth_headers)
     assert response.status_code == 204
     assert not Recipe.objects.filter(id=recipe.id).exists()
+
+
+def _create_recipe_through_api(client: Client, auth_headers: dict[str, str], **payload) -> dict:
+    response = client.post(
+        "/api/recipes",
+        data={"name": "Рецепт", **payload},
+        content_type="application/json",
+        **auth_headers,
+    )
+    assert response.status_code == 201, response.json()
+    return response.json()
+
+
+def test_nested_recipe_cost_nutrition_and_order_shopping(
+    client: Client,
+    auth_headers: dict[str, str],
+    sample_ingredients: dict[str, Ingredient],
+) -> None:
+    flour = sample_ingredients["flour"]
+    sugar = sample_ingredients["sugar"]
+    dough = _create_recipe_through_api(
+        client,
+        auth_headers,
+        name="Тесто",
+        is_semi_finished=True,
+        output_weight="100.00",
+        safety_margin_percent="25",
+        items=[{"ingredient_id": str(flour.id), "amount_grams": "200.00"}],
+    )
+    filling = _create_recipe_through_api(
+        client,
+        auth_headers,
+        name="Начинка",
+        is_semi_finished=True,
+        items=[
+            {"sub_recipe_id": dough["id"], "amount_grams": "50.00"},
+            {"ingredient_id": str(sugar.id), "amount_grams": "50.00"},
+        ],
+    )
+    cake = _create_recipe_through_api(
+        client,
+        auth_headers,
+        name="Торт",
+        safety_margin_percent="10",
+        items=[
+            {"sub_recipe_id": filling["id"], "amount_grams": "50.00"},
+            {"ingredient_id": str(flour.id), "amount_grams": "50.00"},
+        ],
+    )
+
+    assert cake["base_cost"] == "12.00"
+    assert cake["planned_cost"] == "13.20"
+    assert cake["total_calories"] == "440.00"
+    assert cake["total_proteins"] == "10.00"
+    assert cake["total_fats"] == "1.00"
+    assert cake["total_carbs"] == "95.00"
+    filling_item = next(item for item in cake["items"] if item["sub_recipe_id"])
+    assert filling_item["sub_recipe_id"] == filling["id"]
+    assert filling_item["sub_recipe_name"] == "Начинка"
+    assert filling_item["ingredient_id"] is None
+    assert filling_item["cost"] == "7.00"
+
+    order = client.post(
+        "/api/orders",
+        data={"customer_name": "Покупатель", "items": [{"recipe_id": cake["id"]}]},
+        content_type="application/json",
+        **auth_headers,
+    )
+    assert order.status_code == 201, order.json()
+    order_id = order.json()["id"]
+
+    flour.purchase_price = Decimal("200.00")
+    flour.save(update_fields=["purchase_price"])
+    assert client.get(f"/api/recipes/{cake['id']}", **auth_headers).json()["base_cost"] == "22.00"
+
+    detail = client.get(f"/api/orders/{order_id}", **auth_headers).json()
+    assert detail["planned_cost"] == "13.20"
+    snapshot = detail["items"][0]["recipe_snapshot"]
+    assert {item["ingredient_id"]: item["amount_grams"] for item in snapshot["items"]} == {
+        str(flour.id): "100.00",
+        str(sugar.id): "25.00",
+    }
+
+    shopping = client.post(
+        f"/api/orders/{order_id}/shopping-list",
+        data={},
+        content_type="application/json",
+        **auth_headers,
+    )
+    assert shopping.status_code == 200
+    assert {item["ingredient_id"]: item["required_grams"] for item in shopping.json()["items"]} == {
+        str(flour.id): "100.00",
+        str(sugar.id): "25.00",
+    }
+
+
+def test_patch_recipe_rejects_direct_and_indirect_cycles(
+    client: Client,
+    auth_headers: dict[str, str],
+    test_user: User,
+) -> None:
+    first = Recipe.objects.create(owner=test_user, name="Первый", is_semi_finished=True)
+    second = Recipe.objects.create(owner=test_user, name="Второй", is_semi_finished=True)
+    third = Recipe.objects.create(owner=test_user, name="Третий", is_semi_finished=True)
+    RecipeIngredient.objects.create(recipe=first, sub_recipe=second, amount_grams=10)
+    RecipeIngredient.objects.create(recipe=second, sub_recipe=third, amount_grams=10)
+
+    for parent in (first, third):
+        response = client.patch(
+            f"/api/recipes/{parent.id}",
+            data={"items": [{"sub_recipe_id": str(first.id), "amount_grams": "10.00"}]},
+            content_type="application/json",
+            **auth_headers,
+        )
+        assert response.status_code == 400
+        assert "циклы" in response.json()["detail"]
+
+    assert first.recipe_ingredients.get().sub_recipe_id == second.id
+    assert not third.recipe_ingredients.exists()
+
+
+def test_rejects_unavailable_and_conflicting_components(
+    client: Client,
+    auth_headers: dict[str, str],
+    test_user: User,
+    sample_ingredients: dict[str, Ingredient],
+) -> None:
+    other = User.objects.create_user(email="other_component@foodcalc.local")
+    private = Recipe.objects.create(owner=other, name="Чужой", is_semi_finished=True)
+    dish = Recipe.objects.create(owner=test_user, name="Блюдо")
+    component = Recipe.objects.create(owner=test_user, name="Крем", is_semi_finished=True)
+    flour_id = str(sample_ingredients["flour"].id)
+
+    for items, status in (
+        ([{"amount_grams": "10.00"}], 422),
+        (
+            [
+                {
+                    "ingredient_id": flour_id,
+                    "sub_recipe_id": str(component.id),
+                    "amount_grams": "10.00",
+                }
+            ],
+            422,
+        ),
+        ([{"sub_recipe_id": str(component.id), "amount_grams": "10.00"}] * 2, 422),
+        ([{"sub_recipe_id": str(private.id), "amount_grams": "10.00"}], 400),
+        ([{"sub_recipe_id": str(dish.id), "amount_grams": "10.00"}], 400),
+    ):
+        response = client.post(
+            "/api/recipes",
+            data={"name": "Новый рецепт", "items": items},
+            content_type="application/json",
+            **auth_headers,
+        )
+        assert response.status_code == status
+
+    assert not Recipe.objects.filter(name="Новый рецепт").exists()
+
+
+def test_recipe_in_use_cannot_be_deleted_or_turned_into_a_dish(
+    client: Client, auth_headers: dict[str, str], test_user: User
+) -> None:
+    child = Recipe.objects.create(owner=test_user, name="Крем", is_semi_finished=True)
+    parent = Recipe.objects.create(owner=test_user, name="Торт")
+    RecipeIngredient.objects.create(recipe=parent, sub_recipe=child, amount_grams=10)
+    url = f"/api/recipes/{child.id}"
+
+    assert client.delete(url, **auth_headers).status_code == 409
+    response = client.patch(
+        url, data={"is_semi_finished": False}, content_type="application/json", **auth_headers
+    )
+    assert response.status_code == 400
+    assert parent.recipe_ingredients.get().sub_recipe_id == child.id
+    child.refresh_from_db()
+    assert child.is_semi_finished
+
+    parent.recipe_ingredients.all().delete()
+    assert client.delete(url, **auth_headers).status_code == 204
