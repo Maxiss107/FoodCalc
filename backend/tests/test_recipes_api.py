@@ -197,6 +197,93 @@ def _create_recipe_through_api(client: Client, auth_headers: dict[str, str], **p
     return response.json()
 
 
+def test_recipe_item_crud_recalculates_cost_and_nutrition(
+    client: Client, auth_headers: dict[str, str], sample_ingredients: dict[str, Ingredient]
+) -> None:
+    recipe = _create_recipe_through_api(
+        client, auth_headers, output_weight="200.00", safety_margin_percent="10.00"
+    )
+    recipe_url = f"/api/recipes/{recipe['id']}"
+    items_url = f"{recipe_url}/items"
+    payload = {"ingredient_id": str(sample_ingredients["flour"].id), "amount_grams": "100"}
+    response = client.post(items_url, payload, content_type="application/json", **auth_headers)
+    assert response.status_code == 201, response.json()
+    created = response.json()
+    assert created["planned_cost"] == "11.00"
+    item_id = created["items"][0]["id"]
+    item_url = f"{items_url}/{item_id}"
+
+    assert client.get(item_url).status_code == 401
+    response = client.get(item_url, **auth_headers)
+    assert response.status_code == 200
+    assert response.json()["id"] == item_id
+    assert (
+        client.post(items_url, payload, content_type="application/json", **auth_headers).status_code
+        == 409
+    )
+
+    response = client.patch(
+        item_url, {"amount_grams": "150.00"}, content_type="application/json", **auth_headers
+    )
+    assert response.status_code == 200, response.json()
+    updated = response.json()
+    assert updated["items"][0]["id"] == item_id
+    assert updated["planned_cost"] == "16.50"
+    assert updated["total_calories"] == "510.00"
+    assert updated["total_proteins"] == "15.00"
+    assert updated["total_fats"] == "1.50"
+    assert updated["total_carbs"] == "105.00"
+    assert updated["calories_per_100g"] == "255.00"
+
+    response = client.patch(
+        recipe_url, {"output_weight": None}, content_type="application/json", **auth_headers
+    )
+    assert response.status_code == 200
+    assert response.json()["total_weight"] == "150.00"
+    assert response.json()["calories_per_100g"] == "340.00"
+
+    response = client.delete(item_url, **auth_headers)
+    assert response.status_code == 200
+    assert response.json()["items"] == []
+    assert response.json()["planned_cost"] == "0.00"
+    assert response.json()["total_calories"] == "0.00"
+    assert client.get(item_url, **auth_headers).status_code == 404
+
+
+def test_recipe_item_cannot_be_accessed_through_another_recipe(
+    client: Client, auth_headers: dict[str, str], test_user: User
+) -> None:
+    other_user = User.objects.create_user(email="other-chef@foodcalc.local")
+    own_recipe = Recipe.objects.create(owner=test_user, name="Личный рецепт")
+    foreign_recipe = Recipe.objects.create(owner=other_user, name="Чужой рецепт")
+    foreign_item = RecipeIngredient.objects.create(
+        recipe=foreign_recipe,
+        ingredient=Ingredient.objects.create(
+            owner=other_user, name="Мука", purchase_price=100, package_weight=1000
+        ),
+        amount_grams=Decimal("100"),
+    )
+    for recipe in (own_recipe, foreign_recipe):
+        url = f"/api/recipes/{recipe.id}/items/{foreign_item.id}"
+        assert client.get(url, **auth_headers).status_code == 404
+        assert (
+            client.patch(
+                url, {"amount_grams": "200"}, content_type="application/json", **auth_headers
+            ).status_code
+            == 404
+        )
+        assert client.delete(url, **auth_headers).status_code == 404
+    foreign_item.refresh_from_db()
+    assert foreign_item.amount_grams == 100
+    response = client.post(
+        f"/api/recipes/{own_recipe.id}/items",
+        {"ingredient_id": str(foreign_item.ingredient_id), "amount_grams": "100"},
+        content_type="application/json",
+        **auth_headers,
+    )
+    assert response.status_code == 400
+
+
 def test_nested_recipe_cost_nutrition_and_order_shopping(
     client: Client,
     auth_headers: dict[str, str],

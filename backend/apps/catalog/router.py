@@ -30,9 +30,10 @@ router = Router(tags=["Catalog"], auth=JWTAuth())
 def get_ingredients(
     request: HttpRequest,
     q: str | None = None,
+    personal_only: bool = False,
 ) -> list[IngredientOutSchema]:
     """Возвращает список ингредиентов пользователя и шаблонов с опциональной фильтрацией по названию."""
-    return list_ingredients(user=request.auth, search=q)
+    return list_ingredients(user=request.auth, search=q, personal_only=personal_only)
 
 
 @router.post(

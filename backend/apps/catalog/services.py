@@ -9,15 +9,21 @@ from apps.catalog.models import Ingredient
 from apps.catalog.schemas import IngredientCreateSchema, IngredientUpdateSchema
 
 
-def list_ingredients(user: User, search: str | None = None) -> QuerySet[Ingredient]:
+def list_ingredients(
+    user: User, search: str | None = None, *, personal_only: bool = False
+) -> QuerySet[Ingredient]:
     """
     Возвращает список ингредиентов, доступных пользователю:
     - личные ингредиенты пользователя (owner=user);
     - встроенные системные шаблоны (owner__is_system=True).
 
     Поддерживает поиск по подстроке в названии (регистронезависимо).
+    При personal_only=True возвращает только личные ингредиенты.
     """
-    qs = Ingredient.objects.filter(Q(owner=user) | Q(owner__is_system=True))
+    owners = Q(owner=user)
+    if not personal_only:
+        owners |= Q(owner__is_system=True)
+    qs = Ingredient.objects.filter(owners)
     if search:
         cleaned_search = search.strip()
         if cleaned_search:
@@ -68,7 +74,7 @@ def update_ingredient(user: User, ingredient_id: UUID, data: IngredientUpdateSch
             update_fields.append(field)
 
     if update_fields:
-        ingredient.save(update_fields=update_fields)
+        ingredient.save(update_fields=[*update_fields, "updated_at"])
 
     return ingredient
 

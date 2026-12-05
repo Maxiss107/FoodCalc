@@ -84,6 +84,42 @@ def test_search_ingredients(client: Client, auth_headers: dict[str, str], test_u
     assert data[0]["name"] == "Шоколад тёмный"
 
 
+def test_personal_stock_is_searchable_and_private(
+    client: Client, auth_headers: dict[str, str], test_user: User
+) -> None:
+    other_user = User.objects.create_user(email="other@foodcalc.local")
+    own = Ingredient.objects.create(
+        owner=test_user, name="Sugar (mine)", purchase_price=80, package_weight=1000
+    )
+    foreign = Ingredient.objects.create(
+        owner=other_user, name="Sugar (private)", purchase_price=80, package_weight=1000
+    )
+    Ingredient.objects.create(
+        owner=User.objects.get_system_user(),
+        name="Sugar (template)",
+        purchase_price=80,
+        package_weight=1000,
+    )
+
+    url = "/api/catalog/ingredients"
+    assert client.get(url).status_code == 401
+    response = client.get(url, {"q": "  sugar  ", "personal_only": "true"}, **auth_headers)
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()] == [str(own.id)]
+
+    foreign_url = f"{url}/{foreign.id}"
+    assert client.get(foreign_url, **auth_headers).status_code == 404
+    assert (
+        client.patch(
+            foreign_url, {"stock_amount": "5"}, content_type="application/json", **auth_headers
+        ).status_code
+        == 404
+    )
+    assert client.delete(foreign_url, **auth_headers).status_code == 404
+    foreign.refresh_from_db()
+    assert foreign.stock_amount == 0
+
+
 def test_create_ingredient_success(client: Client, auth_headers: dict[str, str], test_user: User):
     """Проверяем создание ингредиента через POST /api/catalog/ingredients."""
     payload = {
@@ -109,7 +145,7 @@ def test_create_ingredient_success(client: Client, auth_headers: dict[str, str],
     assert data["owner_id"] == str(test_user.id)
 
 
-def test_patch_ingredient_stock_and_price(
+def test_patch_ingredient_stock_price_and_package_weight(
     client: Client, auth_headers: dict[str, str], test_user: User
 ):
     """Проверяем быстрое обновление остатка и цены через PATCH."""
@@ -123,6 +159,7 @@ def test_patch_ingredient_stock_and_price(
 
     patch_payload = {
         "purchase_price": "200.00",
+        "package_weight": "250.00",
         "stock_amount": "500.00",
     }
     response = client.patch(
@@ -134,8 +171,9 @@ def test_patch_ingredient_stock_and_price(
     assert response.status_code == 200
     data = response.json()
     assert data["purchase_price"] == "200.00"
+    assert data["package_weight"] == "250.00"
     assert data["stock_amount"] == "500.00"
-    assert data["price_per_gram"] == "1.11"
+    assert data["price_per_gram"] == "0.80"
 
 
 def test_patch_system_template_forbidden(client: Client, auth_headers: dict[str, str]):
