@@ -104,10 +104,17 @@ export const recipesApi = {
   },
 
   async updateRecipe(id: string, payload: SaveRecipePayload) {
-    return api.put<RecipeDto>(`/recipes/${id}`, payload);
+    return api.patch<RecipeDto>(`/recipes/${id}`, payload);
   },
 
   async deleteRecipe(id: string) {
     return api.delete(`/recipes/${id}`);
+  },
+  async copyIngredient(id: string) {
+    return api.post<IngredientDto>(`/catalog/ingredients/${id}/copy`, {});
+  },
+
+  async copyRecipe(id: string) {
+    return api.post<RecipeDto>(`/recipes/${id}/copy`, {});
   },
 };
