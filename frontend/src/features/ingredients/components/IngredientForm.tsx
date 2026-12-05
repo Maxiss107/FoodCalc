@@ -89,6 +89,20 @@ export default function IngredientForm({
     const proteinsPer100g = Number(form.proteinsPer100g) || 0;
     const fatsPer100g = Number(form.fatsPer100g) || 0;
     const carbsPer100g = Number(form.carbsPer100g) || 0;
+    const numericValues = [
+      purchasePrice,
+      packageWeight,
+      stockAmount,
+      caloriesPer100g,
+      proteinsPer100g,
+      fatsPer100g,
+      carbsPer100g,
+    ];
+
+    if (!numericValues.every(Number.isFinite)) {
+      setErrorMessage('Проверьте числовые значения. Они должны быть конечными числами.');
+      return;
+    }
 
     if (!form.name.trim()) {
       setErrorMessage('Введите название ингредиента.');
@@ -130,7 +144,7 @@ export default function IngredientForm({
 
     if (theoreticalCalories > 0 && caloriesPer100g < minAllowedCalories) {
       setErrorMessage(
-        `По формуле Этуотера (Б×4 + Ж×9 + У×4) калорийность при таком БЖУ должна быть не меньше ${minAllowedCalories} ккал.`
+        `Калорийность слишком низкая для указанных значений БЖУ. Минимальное значение — ${minAllowedCalories} ккал.`
       );
       return;
     }
