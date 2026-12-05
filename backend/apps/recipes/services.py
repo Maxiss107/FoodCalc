@@ -15,6 +15,7 @@ from apps.recipes.models import (
 from apps.recipes.schemas import (
     RecipeCreateSchema,
     RecipeIngredientCreateSchema,
+    RecipeIngredientWeightSchema,
     RecipeUpdateSchema,
 )
 
@@ -29,7 +30,7 @@ def _recipes_with_items() -> QuerySet[Recipe]:
     )
 
 
-def _replace_recipe_items(
+def _validate_recipe_items(
     recipe: Recipe, user: User, items: list[RecipeIngredientCreateSchema]
 ) -> None:
     accessible = Q(owner=user) | Q(owner__is_system=True)
@@ -45,6 +46,11 @@ def _replace_recipe_items(
     if recipe_path_exists(sub_recipe_ids, recipe.id):
         raise HttpError(400, "Состав рецепта не должен содержать циклы.")
 
+
+def _replace_recipe_items(
+    recipe: Recipe, user: User, items: list[RecipeIngredientCreateSchema]
+) -> None:
+    _validate_recipe_items(recipe, user, items)
     recipe.recipe_ingredients.all().delete()
     RecipeIngredient.objects.bulk_create(
         [
@@ -97,6 +103,59 @@ def get_recipe(user: User, recipe_id: UUID) -> Recipe:
     return recipe
 
 
+def _get_recipe_for_update(user: User, recipe_id: UUID) -> Recipe:
+    # Изменения графа рецептов пользователя проверяются по очереди.
+    User.objects.select_for_update().get(pk=user.pk)
+    recipe = get_recipe(user=user, recipe_id=recipe_id)
+    if recipe.owner_id != user.id:
+        raise HttpError(403, "Запрещено редактировать системный шаблон рецепта.")
+    return recipe
+
+
+def _get_recipe_item(recipe: Recipe, item_id: UUID) -> RecipeIngredient:
+    for item in recipe.items_list:
+        if item.id == item_id:
+            return item
+    raise HttpError(404, "Позиция состава не найдена.")
+
+
+def get_recipe_item(user: User, recipe_id: UUID, item_id: UUID) -> RecipeIngredient:
+    return _get_recipe_item(get_recipe(user=user, recipe_id=recipe_id), item_id)
+
+
+@transaction.atomic
+def add_recipe_item(user: User, recipe_id: UUID, data: RecipeIngredientCreateSchema) -> Recipe:
+    recipe = _get_recipe_for_update(user, recipe_id)
+    _validate_recipe_items(recipe, user, [data])
+    if recipe.recipe_ingredients.filter(
+        ingredient_id=data.ingredient_id, sub_recipe_id=data.sub_recipe_id
+    ).exists():
+        raise HttpError(409, "Этот компонент уже есть в составе рецепта.")
+    recipe.recipe_ingredients.create(**data.model_dump())
+    recipe.save(update_fields=["updated_at"])
+    return get_recipe(user=user, recipe_id=recipe_id)
+
+
+@transaction.atomic
+def update_recipe_item(
+    user: User, recipe_id: UUID, item_id: UUID, data: RecipeIngredientWeightSchema
+) -> Recipe:
+    recipe = _get_recipe_for_update(user, recipe_id)
+    item = _get_recipe_item(recipe, item_id)
+    item.amount_grams = data.amount_grams
+    item.save(update_fields=["amount_grams", "updated_at"])
+    recipe.save(update_fields=["updated_at"])
+    return get_recipe(user=user, recipe_id=recipe_id)
+
+
+@transaction.atomic
+def delete_recipe_item(user: User, recipe_id: UUID, item_id: UUID) -> Recipe:
+    recipe = _get_recipe_for_update(user, recipe_id)
+    _get_recipe_item(recipe, item_id).delete()
+    recipe.save(update_fields=["updated_at"])
+    return get_recipe(user=user, recipe_id=recipe_id)
+
+
 @transaction.atomic
 def create_recipe(user: User, data: RecipeCreateSchema) -> Recipe:
     """
@@ -124,22 +183,13 @@ def update_recipe(user: User, recipe_id: UUID, data: RecipeUpdateSchema) -> Reci
     Обновляет рецепт и его состав (только для личных рецептов пользователя).
     При передаче нового состава `items` текущие позиции заменяются на новые.
     """
-    # Изменения графа рецептов пользователя проверяются по очереди.
-    User.objects.select_for_update().get(pk=user.pk)
-    recipe = Recipe.objects.filter(id=recipe_id).first()
-    if not recipe:
-        raise HttpError(404, "Рецепт не найден.")
-
-    if recipe.owner_id != user.id:
-        if getattr(recipe.owner, "is_system", False):
-            raise HttpError(403, "Запрещено редактировать системный шаблон рецепта.")
-        raise HttpError(404, "Рецепт не найден.")
+    recipe = _get_recipe_for_update(user, recipe_id)
 
     if data.is_semi_finished is False and recipe.sub_recipe_usages.exists():
         raise HttpError(400, USED_COMPONENT_MESSAGE)
 
     for field, value in data.model_dump(exclude_unset=True, exclude={"items"}).items():
-        if value is not None:
+        if value is not None or field == "output_weight":
             setattr(recipe, field, value)
 
     recipe.save()

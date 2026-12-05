@@ -7,11 +7,7 @@ from ninja import Schema
 from pydantic import Field, field_validator, model_validator
 
 
-class RecipeIngredientCreateSchema(Schema):
-    """Позиция из каталога или полуфабрикат с указанной граммовкой."""
-
-    ingredient_id: UUID | None = Field(default=None, description="UUID ингредиента")
-    sub_recipe_id: UUID | None = Field(default=None, description="UUID полуфабриката")
+class RecipeIngredientWeightSchema(Schema):
     amount_grams: Decimal = Field(
         ...,
         gt=Decimal("0.00"),
@@ -19,6 +15,13 @@ class RecipeIngredientCreateSchema(Schema):
         decimal_places=2,
         description="Вес позиции в граммах",
     )
+
+
+class RecipeIngredientCreateSchema(RecipeIngredientWeightSchema):
+    """Позиция из каталога или полуфабрикат с указанной граммовкой."""
+
+    ingredient_id: UUID | None = Field(default=None, description="UUID ингредиента")
+    sub_recipe_id: UUID | None = Field(default=None, description="UUID полуфабриката")
 
     @model_validator(mode="after")
     def validate_component(self) -> "RecipeIngredientCreateSchema":

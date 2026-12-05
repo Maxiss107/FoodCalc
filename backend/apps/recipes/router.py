@@ -7,18 +7,25 @@ from ninja_jwt.authentication import JWTAuth
 from apps.accounts.schemas import ErrorSchema
 from apps.recipes.schemas import (
     RecipeCreateSchema,
+    RecipeIngredientCreateSchema,
+    RecipeIngredientOutSchema,
+    RecipeIngredientWeightSchema,
     RecipeOutSchema,
     RecipeSnapshotSchema,
     RecipeUpdateSchema,
 )
 from apps.recipes.services import (
+    add_recipe_item,
     copy_template_recipe,
     create_recipe,
     delete_recipe,
+    delete_recipe_item,
     get_recipe,
+    get_recipe_item,
     get_recipe_snapshot,
     list_recipes,
     update_recipe,
+    update_recipe_item,
 )
 
 router = Router(tags=["Recipes"], auth=JWTAuth())
@@ -91,6 +98,52 @@ def remove_recipe(
     """Удаляет рецепт пользователя из базы."""
     delete_recipe(user=request.auth, recipe_id=recipe_id)
     return Status(204, None)
+
+
+@router.post(
+    "/{recipe_id}/items",
+    response={
+        201: RecipeOutSchema,
+        400: ErrorSchema,
+        403: ErrorSchema,
+        404: ErrorSchema,
+        409: ErrorSchema,
+    },
+    summary="Добавить позицию в состав рецепта",
+)
+def add_item(
+    request: HttpRequest, recipe_id: UUID, payload: RecipeIngredientCreateSchema
+) -> Status[RecipeOutSchema]:
+    return Status(201, add_recipe_item(user=request.auth, recipe_id=recipe_id, data=payload))
+
+
+@router.get(
+    "/{recipe_id}/items/{item_id}",
+    response={200: RecipeIngredientOutSchema, 404: ErrorSchema},
+    summary="Получить позицию состава рецепта",
+)
+def get_item(request: HttpRequest, recipe_id: UUID, item_id: UUID) -> RecipeIngredientOutSchema:
+    return get_recipe_item(user=request.auth, recipe_id=recipe_id, item_id=item_id)
+
+
+@router.patch(
+    "/{recipe_id}/items/{item_id}",
+    response={200: RecipeOutSchema, 403: ErrorSchema, 404: ErrorSchema},
+    summary="Изменить граммовку позиции и пересчитать рецепт",
+)
+def patch_item(
+    request: HttpRequest, recipe_id: UUID, item_id: UUID, payload: RecipeIngredientWeightSchema
+) -> RecipeOutSchema:
+    return update_recipe_item(user=request.auth, recipe_id=recipe_id, item_id=item_id, data=payload)
+
+
+@router.delete(
+    "/{recipe_id}/items/{item_id}",
+    response={200: RecipeOutSchema, 403: ErrorSchema, 404: ErrorSchema},
+    summary="Удалить позицию из состава и пересчитать рецепт",
+)
+def remove_item(request: HttpRequest, recipe_id: UUID, item_id: UUID) -> RecipeOutSchema:
+    return delete_recipe_item(user=request.auth, recipe_id=recipe_id, item_id=item_id)
 
 
 @router.get(
