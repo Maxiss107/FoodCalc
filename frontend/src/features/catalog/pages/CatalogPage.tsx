@@ -84,12 +84,12 @@ export default function CatalogPage({
       .getIngredients()
       .then((data) => {
         setItems(
-          data.map((item, idx) => ({
-            id: idx + 1,
+          data.map((item) => ({
+            id: item.id,
             apiId: item.id,
             name: item.name,
             category: 'Общее',
-            unit: item.unit || 'г',
+            unit: 'г',
             pricePerUnit:
               item.package_weight > 0
                 ? Math.round((item.purchase_price / item.package_weight) * 1000)
@@ -113,26 +113,31 @@ export default function CatalogPage({
         setRecipes(
           data.map((rec, idx) => ({
             id: String(rec.id),
-            name: rec.title,
-            category: rec.category || 'Обеды',
-            minutes: rec.cooking_time ?? 30,
-            outputWeight: rec.output_weight,
-            cost: Math.round(rec.total_cost ?? 0),
+            name: rec.name,
+            category: 'Общее',
+            minutes: 30,
+            outputWeight: Number(rec.total_weight ?? rec.calculated_weight ?? 0),
+            cost: Math.round(Number(rec.planned_cost ?? 0)),
             calories: Math.round(rec.calories_per_100g ?? 0),
             proteins: rec.proteins_per_100g ?? 0,
             fats: rec.fats_per_100g ?? 0,
             carbs: rec.carbs_per_100g ?? 0,
             tone: tones[idx % tones.length],
-            ingredients: (rec.ingredients ?? []).map((ing, i) => ({
-              ingredientId: Number(ing.ingredient_id) || i + 1,
-              name: ing.ingredient_name || `Ингредиент #${ing.ingredient_id}`,
-              amount: ing.amount,
-              unit: ing.unit || 'г',
-              caloriesPer100g: ing.calories_per_100g ?? 0,
-              proteinsPer100g: ing.proteins_per_100g ?? 0,
-              fatsPer100g: ing.fats_per_100g ?? 0,
-              carbsPer100g: ing.carbs_per_100g ?? 0,
-            })),
+            ingredients: (rec.items ?? []).map((item) => {
+              const amount = Number(item.amount_grams);
+              const per100g = (value: number) => amount > 0 ? (Number(value) * 100) / amount : 0;
+              return {
+                ingredientId: item.ingredient_id ?? `recipe:${item.sub_recipe_id ?? item.id}`,
+                isSubRecipe: Boolean(item.sub_recipe_id),
+                name: item.ingredient_name ?? item.sub_recipe_name ?? 'Компонент без названия',
+                amount,
+                unit: 'г' as const,
+                caloriesPer100g: per100g(item.calories),
+                proteinsPer100g: per100g(item.proteins),
+                fatsPer100g: per100g(item.fats),
+                carbsPer100g: per100g(item.carbs),
+              };
+            }),
           }))
         );
       })
@@ -147,7 +152,9 @@ export default function CatalogPage({
         const matchesName = ingredient.name
           .toLocaleLowerCase('ru-RU')
           .includes(normalizedSearch);
-        const matchesCategory = !category || ingredient.category === category;
+        const matchesCategory = import.meta.env.VITE_MOCK_AUTH === 'true'
+          ? !category || ingredient.category === category
+          : true;
         return matchesName && matchesCategory;
       }),
     [items, normalizedSearch, category]
@@ -159,14 +166,18 @@ export default function CatalogPage({
         const matchesName = recipe.name
           .toLocaleLowerCase('ru-RU')
           .includes(normalizedSearch);
-        const matchesCategory = !category || recipe.category === category;
+        const matchesCategory = import.meta.env.VITE_MOCK_AUTH === 'true'
+          ? !category || recipe.category === category
+          : true;
         return matchesName && matchesCategory;
       }),
     [recipes, normalizedSearch, category]
   );
 
-  const categories =
-    activeTab === 'ingredients' ? ingredientCategories : recipeCategories;
+  const isMockMode = import.meta.env.VITE_MOCK_AUTH === 'true';
+  const categories = isMockMode
+    ? activeTab === 'ingredients' ? ingredientCategories : recipeCategories
+    : [];
 
   const handleTabChange = (tab: CatalogTab) => {
     setActiveTab(tab);
@@ -322,7 +333,7 @@ export default function CatalogPage({
     }
 
     const newIngredient: Ingredient = {
-      id: Math.max(0, ...items.map((item) => item.id)) + 1,
+      id: apiId ?? Date.now(),
       apiId,
       ...values,
       pricePerUnit,

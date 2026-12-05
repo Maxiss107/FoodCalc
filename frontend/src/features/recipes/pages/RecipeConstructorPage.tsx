@@ -13,6 +13,7 @@ interface AvailableIngredient {
   proteins: number;
   fats: number;
   carbs: number;
+  isSubRecipe?: boolean;
 }
 
 interface RecipeRow {
@@ -35,6 +36,9 @@ export function RecipeConstructorPage() {
   const isEditMode = Boolean(id);
 
   const [title, setTitle] = useState('');
+  const [instructions, setInstructions] = useState('');
+  const [isSemiFinished, setIsSemiFinished] = useState(false);
+  const [safetyMarginPercent, setSafetyMarginPercent] = useState(0);
   const [customOutputWeight, setCustomOutputWeight] = useState<number | null>(null);
   const [ingredients, setIngredients] = useState<AvailableIngredient[]>(MOCK_INGREDIENTS);
   const [rows, setRows] = useState<RecipeRow[]>([
@@ -48,47 +52,74 @@ export function RecipeConstructorPage() {
   useEffect(() => {
     if (import.meta.env.VITE_MOCK_AUTH === 'true') return;
 
-    recipesApi
-      .getIngredients()
-      .then((data) => {
-        if (data.length > 0) {
-          setIngredients(
-            data.map((item) => ({
-              id: item.id,
-              name: item.name,
-              pricePerUnit:
-                item.package_weight > 0
-                  ? Math.round((item.purchase_price / item.package_weight) * 1000)
-                  : item.purchase_price,
-              unit: item.unit || 'г',
-              calories: item.calories ?? 0,
-              proteins: item.proteins ?? 0,
-              fats: item.fats ?? 0,
-              carbs: item.carbs ?? 0,
-            }))
-          );
-        }
-      })
-      .catch((err) => {
-        console.error('Ошибка загрузки ингредиентов:', err);
-      });
+    let cancelled = false;
 
-    if (id) {
-      recipesApi
-        .getRecipeById(id)
-        .then((recipe) => {
-          setTitle(recipe.title);
-          setCustomOutputWeight(recipe.output_weight);
-          setRows(
-            recipe.ingredients.map((item, idx) => ({
-              rowId: `edit-${idx}`,
-              ingredientId: item.ingredient_id,
-              amount: item.amount,
-            }))
-          );
-        })
-        .catch(() => setErrorMessage('Не удалось загрузить данные рецепта'));
+    async function loadEditorData() {
+      try {
+        const [ingredientData, recipeData] = await Promise.all([
+          recipesApi.getIngredients(),
+          recipesApi.getRecipes(),
+        ]);
+        if (cancelled) return;
+
+        const ingredientOptions: AvailableIngredient[] = ingredientData.map((item) => ({
+          id: item.id,
+          name: item.name,
+          pricePerUnit: Number(item.price_per_gram) * 1000,
+          unit: 'г',
+          calories: Number(item.calories ?? 0),
+          proteins: Number(item.proteins ?? 0),
+          fats: Number(item.fats ?? 0),
+          carbs: Number(item.carbs ?? 0),
+          isSubRecipe: false,
+        }));
+
+        const semiFinishedOptions: AvailableIngredient[] = recipeData
+          .filter((recipe) => recipe.is_semi_finished && recipe.id !== id)
+          .map((recipe) => ({
+            id: `recipe:${recipe.id}`,
+            name: `${recipe.name} (полуфабрикат)`,
+            pricePerUnit: Number(recipe.total_weight) > 0
+              ? Number(recipe.planned_cost) * 1000 / Number(recipe.total_weight)
+              : 0,
+            unit: 'г',
+            calories: Number(recipe.calories_per_100g ?? 0),
+            proteins: Number(recipe.proteins_per_100g ?? 0),
+            fats: Number(recipe.fats_per_100g ?? 0),
+            carbs: Number(recipe.carbs_per_100g ?? 0),
+            isSubRecipe: true,
+          }));
+
+        setIngredients([...ingredientOptions, ...semiFinishedOptions]);
+
+        if (id) {
+          const recipe = await recipesApi.getRecipeById(id);
+          if (cancelled) return;
+          setTitle(recipe.name);
+          setInstructions(recipe.instructions ?? '');
+          setIsSemiFinished(recipe.is_semi_finished);
+          setSafetyMarginPercent(Number(recipe.safety_margin_percent ?? 0));
+          setCustomOutputWeight(recipe.output_weight == null ? null : Number(recipe.output_weight));
+          setRows(recipe.items.map((item, index) => ({
+            rowId: `edit-${item.id ?? index}`,
+            ingredientId: item.ingredient_id ?? `recipe:${item.sub_recipe_id}`,
+            amount: Number(item.amount_grams),
+          })));
+        } else if (ingredientOptions.length + semiFinishedOptions.length > 0) {
+          const first = ingredientOptions[0] ?? semiFinishedOptions[0];
+          setRows([{ rowId: 'initial-row', ingredientId: first.id, amount: 100 }]);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setErrorMessage(error instanceof ApiError
+            ? error.message
+            : 'Не удалось загрузить ингредиенты и рецепты.');
+        }
+      }
     }
+
+    void loadEditorData();
+    return () => { cancelled = true; };
   }, [id]);
 
   const totals = useMemo(() => {
@@ -163,13 +194,32 @@ export function RecipeConstructorPage() {
     setIsSaving(true);
     setErrorMessage(null);
 
+    if (!title.trim()) {
+      setErrorMessage('Введите название рецепта.');
+      setIsSaving(false);
+      return;
+    }
+    if (rows.length === 0 || rows.some((row) => row.amount <= 0)) {
+      setErrorMessage('Добавьте компоненты и укажите положительную граммовку.');
+      setIsSaving(false);
+      return;
+    }
+
     const payload = {
-      title: title.trim(),
-      output_weight: outputWeight,
-      ingredients: rows.map((r) => ({
-        ingredient_id: r.ingredientId,
-        amount: r.amount,
-      })),
+      name: title.trim(),
+      instructions,
+      is_semi_finished: isSemiFinished,
+      output_weight: outputWeight > 0 ? outputWeight : null,
+      safety_margin_percent: safetyMarginPercent,
+      items: rows.map((row) => row.ingredientId.startsWith('recipe:')
+        ? {
+            sub_recipe_id: row.ingredientId.slice('recipe:'.length),
+            amount_grams: row.amount,
+          }
+        : {
+            ingredient_id: row.ingredientId,
+            amount_grams: row.amount,
+          }),
     };
 
     try {
@@ -223,6 +273,43 @@ export function RecipeConstructorPage() {
             />
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <label className="flex items-center gap-2 text-sm text-gray-600">
+              <input
+                type="checkbox"
+                checked={isSemiFinished}
+                disabled={isSaving}
+                onChange={(event) => setIsSemiFinished(event.target.checked)}
+              />
+              Это полуфабрикат
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-600">
+              Запас на изменение цен, %
+              <input
+                type="number"
+                min={0}
+                max={100}
+                step="0.1"
+                value={safetyMarginPercent}
+                disabled={isSaving}
+                onChange={(event) => setSafetyMarginPercent(Number(event.target.value))}
+                className="w-20 h-9 px-2 rounded-lg border border-gray-200"
+              />
+            </label>
+          </div>
+
+          <label className="block mb-5 text-sm font-medium text-gray-700">
+            Инструкция приготовления
+            <textarea
+              rows={3}
+              value={instructions}
+              disabled={isSaving}
+              onChange={(event) => setInstructions(event.target.value)}
+              className="mt-1 w-full p-3 rounded-xl border border-gray-200"
+              placeholder="Опишите этапы приготовления"
+            />
+          </label>
+
           <div className="hidden sm:grid sm:grid-cols-12 gap-3 pb-2.5 border-b border-gray-100 text-xs font-semibold text-gray-400 uppercase tracking-wider">
             <div className="col-span-6">Ингредиент</div>
             <div className="col-span-3">Количество</div>
@@ -232,10 +319,9 @@ export function RecipeConstructorPage() {
 
           <div className="divide-y divide-gray-100">
             {rows.map((row) => {
-              const ing = ingredients.find((i) => i.id === row.ingredientId) || ingredients[0];
-              const rowCost = Math.round(
-                ing.pricePerUnit * (ing.unit === 'шт' ? row.amount : row.amount / 1000)
-              );
+              const ing = ingredients.find((i) => i.id === row.ingredientId) ?? ingredients[0];
+              if (!ing) return null;
+              const rowCost = Math.round(ing.pricePerUnit * row.amount / 1000);
 
               return (
                 <div key={row.rowId} className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
@@ -248,7 +334,7 @@ export function RecipeConstructorPage() {
                     >
                       {ingredients.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name} ({item.pricePerUnit} ₽/{item.unit === 'шт' ? 'шт' : 'кг'})
+                          {item.name} ({item.pricePerUnit.toFixed(2)} ₽/кг)
                         </option>
                       ))}
                     </select>

@@ -17,6 +17,15 @@ const tones = [
   'bg-emerald-50 text-emerald-600',
 ];
 
+function getToneIndex(id: string | number): number {
+  const value = String(id);
+  let hash = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 31 + value.charCodeAt(index)) | 0;
+  }
+  return Math.abs(hash) % tones.length;
+}
+
 export default function IngredientCard({
   ingredient,
   onSelect,
@@ -37,7 +46,7 @@ export default function IngredientCard({
         <div className="flex items-center gap-3 min-w-0">
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              tones[(ingredient.id - 1) % tones.length]
+              tones[getToneIndex(ingredient.id)]
             }`}
           >
             <Sparkles size={19} fill="currentColor" strokeWidth={1.2} />

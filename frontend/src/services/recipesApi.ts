@@ -3,66 +3,85 @@ import { api } from './api';
 
 export interface IngredientDto {
   id: string;
-  owner_id?: string;
+  owner_id: string;
   name: string;
   purchase_price: number;
   package_weight: number;
-  stock_amount?: number;
-  price_per_gram?: number;
-  unit?: 'г' | 'мл' | 'шт';
-  calories?: number;
-  proteins?: number;
-  fats?: number;
-  carbs?: number;
-  created_at?: string;
-  updated_at?: string;
+  stock_amount: number;
+  price_per_gram: number;
+  calories: number;
+  proteins: number;
+  fats: number;
+  carbs: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface IngredientCreatePayload {
   name: string;
   purchase_price: number;
   package_weight: number;
-  stock_amount: number;
+  stock_amount?: number;
+  calories?: number;
+  proteins?: number;
+  fats?: number;
+  carbs?: number;
+}
+
+export type IngredientUpdatePayload = Partial<IngredientCreatePayload>;
+
+export interface RecipeIngredientPayload {
+  ingredient_id?: string;
+  sub_recipe_id?: string;
+  amount_grams: number;
+}
+
+export interface SaveRecipePayload {
+  name: string;
+  instructions?: string;
+  is_semi_finished?: boolean;
+  output_weight?: number | null;
+  safety_margin_percent?: number;
+  items: RecipeIngredientPayload[];
+}
+
+export interface RecipeIngredientDto {
+  id: string;
+  ingredient_id: string | null;
+  ingredient_name: string | null;
+  sub_recipe_id: string | null;
+  sub_recipe_name: string | null;
+  amount_grams: number;
+  cost: number;
   calories: number;
   proteins: number;
   fats: number;
   carbs: number;
 }
 
-export type IngredientUpdatePayload = Partial<IngredientCreatePayload>;
-
-export interface RecipeIngredientPayload {
-  ingredient_id: string;
-  amount: number;
-}
-
-export interface SaveRecipePayload {
-  title: string;
-  output_weight: number;
-  ingredients: RecipeIngredientPayload[];
-}
-
 export interface RecipeDto {
   id: string;
-  title: string;
-  category?: string;
-  cooking_time?: number;
-  output_weight: number;
-  total_cost?: number;
-  calories_per_100g?: number;
-  proteins_per_100g?: number;
-  fats_per_100g?: number;
-  carbs_per_100g?: number;
-  ingredients: Array<{
-    ingredient_id: string;
-    ingredient_name?: string;
-    amount: number;
-    unit?: 'г' | 'мл' | 'шт';
-    calories_per_100g?: number;
-    proteins_per_100g?: number;
-    fats_per_100g?: number;
-    carbs_per_100g?: number;
-  }>;
+  owner_id: string;
+  name: string;
+  instructions: string;
+  is_semi_finished: boolean;
+  output_weight: number | null;
+  calculated_weight: number;
+  total_weight: number;
+  base_cost: number;
+  safety_margin_percent: number;
+  planned_cost: number;
+  total_calories: number;
+  total_proteins: number;
+  total_fats: number;
+  total_carbs: number;
+  calories_per_100g: number;
+  proteins_per_100g: number;
+  fats_per_100g: number;
+  carbs_per_100g: number;
+  items: RecipeIngredientDto[];
+  created_at: string;
+  updated_at: string;
 }
 
 export const recipesApi = {
@@ -111,10 +130,10 @@ export const recipesApi = {
     return api.delete(`/recipes/${id}`);
   },
   async copyIngredient(id: string) {
-    return api.post<IngredientDto>(`/catalog/ingredients/${id}/copy`, {});
+    return api.post<IngredientDto>(`/catalog/ingredients/${id}/copy`);
   },
 
   async copyRecipe(id: string) {
-    return api.post<RecipeDto>(`/recipes/${id}/copy`, {});
+    return api.post<RecipeDto>(`/recipes/${id}/copy`);
   },
 };

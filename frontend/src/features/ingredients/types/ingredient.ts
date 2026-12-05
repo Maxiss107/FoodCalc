@@ -1,5 +1,5 @@
 export interface Ingredient {
-    id: number;
+    id: string | number;
     apiId?: string;
     name: string;
     category: string;

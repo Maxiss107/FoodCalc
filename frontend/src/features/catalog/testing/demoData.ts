@@ -1,7 +1,8 @@
 import type { Ingredient } from '../../ingredients/types/ingredient';
 
 export interface DemoRecipeIngredient {
-  ingredientId: number;
+  ingredientId: string | number;
+  isSubRecipe?: boolean;
   name: string;
   amount: number;
   unit: 'г' | 'мл' | 'шт';
