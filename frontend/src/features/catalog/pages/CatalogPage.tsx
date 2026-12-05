@@ -391,31 +391,34 @@ export default function CatalogPage({
           )}
         </div>
 
-        {/* Нейтральные плашки категорий */}
-        <div className="flex flex-wrap items-center gap-2 mb-5">
-          {categories.map((item) => {
-            const isActive = category === item;
-            return (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() =>
-                  setCategory((currentCategory) =>
-                    currentCategory === item ? '' : item
-                  )
-                }
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
-                  isActive
-                    ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-2xs'
-                    : 'bg-gray-100/90 text-gray-600 border-gray-200/80 hover:bg-gray-200/70 hover:text-[#1E293B]'
-                }`}
-              >
-                {item}
-              </button>
-            );
-          })}
-        </div>
+                {/* Нейтральные плашки категорий */}
+                {(import.meta.env.VITE_MOCK_AUTH === 'true' || activeTab === 'recipes') && (
+          <div className="flex flex-wrap items-center gap-2 mb-5">
+            {categories.map((item) => {
+              const isActive = category === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() =>
+                    setCategory((currentCategory) =>
+                      currentCategory === item ? '' : item
+                    )
+                  }
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+                    isActive
+                      ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-2xs'
+                      : 'bg-gray-100/90 text-gray-600 border-gray-200/80 hover:bg-gray-200/70 hover:text-[#1E293B]'
+                  }`}
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
 
         {/* Переключатель вкладок */}
         <div className="mb-4">

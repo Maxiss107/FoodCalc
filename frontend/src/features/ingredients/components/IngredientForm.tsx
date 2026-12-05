@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 
 type IngredientUnit = 'г' | 'мл' | 'шт';
@@ -22,6 +21,19 @@ interface Props {
   onCancel: () => void;
 }
 
+interface FormState {
+  name: string;
+  category: string;
+  purchasePrice: string;
+  packageWeight: string;
+  stockAmount: string;
+  unit: IngredientUnit;
+  caloriesPer100g: string;
+  proteinsPer100g: string;
+  fatsPer100g: string;
+  carbsPer100g: string;
+}
+
 const emptyForm: IngredientFormValues = {
   name: '',
   category: 'Овощи',
@@ -35,50 +47,116 @@ const emptyForm: IngredientFormValues = {
   carbsPer100g: 0,
 };
 
+function toFormState(values: IngredientFormValues): FormState {
+  return {
+    name: values.name,
+    category: values.category,
+    purchasePrice: values.purchasePrice === 0 && !values.name ? '' : String(values.purchasePrice),
+    packageWeight: String(values.packageWeight),
+    stockAmount: values.stockAmount === 0 && !values.name ? '' : String(values.stockAmount),
+    unit: values.unit,
+    caloriesPer100g: values.caloriesPer100g === 0 && !values.name ? '' : String(values.caloriesPer100g),
+    proteinsPer100g: values.proteinsPer100g === 0 && !values.name ? '' : String(values.proteinsPer100g),
+    fatsPer100g: values.fatsPer100g === 0 && !values.name ? '' : String(values.fatsPer100g),
+    carbsPer100g: values.carbsPer100g === 0 && !values.name ? '' : String(values.carbsPer100g),
+  };
+}
+
 export default function IngredientForm({
   initialValues = emptyForm,
   onSubmit,
   onCancel,
 }: Props) {
-  const [form, setForm] = useState(initialValues);
+  const [form, setForm] = useState<FormState>(() => toFormState(initialValues));
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleChange = (
-    field: keyof IngredientFormValues,
-    value: string
-  ) => {
+  const handleChange = (field: keyof FormState, value: string) => {
+    setErrorMessage(null);
     setForm((prev) => ({
       ...prev,
-      [field]:
-        field === 'name' || field === 'category' || field === 'unit'
-          ? value
-          : Number(value),
+      [field]: value,
     }));
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setErrorMessage(null);
+
+    const purchasePrice = Number(form.purchasePrice) || 0;
+    const packageWeight = Number(form.packageWeight) || 0;
+    const stockAmount = Number(form.stockAmount) || 0;
+    const caloriesPer100g = Number(form.caloriesPer100g) || 0;
+    const proteinsPer100g = Number(form.proteinsPer100g) || 0;
+    const fatsPer100g = Number(form.fatsPer100g) || 0;
+    const carbsPer100g = Number(form.carbsPer100g) || 0;
 
     if (!form.name.trim()) {
-      alert('Введите название ингредиента');
+      setErrorMessage('Введите название ингредиента.');
       return;
     }
 
-    if (form.purchasePrice < 0 || form.packageWeight <= 0 ||
-        form.stockAmount < 0) {
-      alert('Проверьте цену, вес упаковки и остаток');
+    if (purchasePrice <= 0) {
+      setErrorMessage('Цена закупки должна быть больше 0 ₽.');
+      return;
+    }
+
+    if (packageWeight <= 0) {
+      setErrorMessage('Вес упаковки должен быть больше 0 г.');
+      return;
+    }
+
+    if (stockAmount < 0) {
+      setErrorMessage('Остаток на кухне не может быть отрицательным.');
+      return;
+    }
+
+    if (proteinsPer100g < 0 || fatsPer100g < 0 || carbsPer100g < 0) {
+      setErrorMessage('Белки, жиры и углеводы не могут быть отрицательными.');
+      return;
+    }
+
+    if (proteinsPer100g + fatsPer100g + carbsPer100g > 100) {
+      setErrorMessage('Сумма белков, жиров и углеводов не может превышать 100 г на 100 г продукта.');
+      return;
+    }
+
+    if (caloriesPer100g <= 0) {
+      setErrorMessage('Калорийность продукта должна быть больше 0 ккал.');
+      return;
+    }
+
+    const theoreticalCalories = proteinsPer100g * 4 + fatsPer100g * 9 + carbsPer100g * 4;
+    const minAllowedCalories = Math.floor(theoreticalCalories * 0.9);
+
+    if (theoreticalCalories > 0 && caloriesPer100g < minAllowedCalories) {
+      setErrorMessage(
+        `По формуле Этуотера (Б×4 + Ж×9 + У×4) калорийность при таком БЖУ должна быть не меньше ${minAllowedCalories} ккал.`
+      );
       return;
     }
 
     onSubmit({
-      ...form,
       name: form.name.trim(),
+      category: form.category,
+      purchasePrice,
+      packageWeight,
+      stockAmount,
+      unit: form.unit,
+      caloriesPer100g,
+      proteinsPer100g,
+      fatsPer100g,
+      carbsPer100g,
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      {errorMessage && (
+        <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-600">
+          {errorMessage}
+        </div>
+      )}
 
-      {/* Название */}
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-medium">Название</span>
         <input
@@ -86,12 +164,10 @@ export default function IngredientForm({
           value={form.name}
           onChange={(e) => handleChange('name', e.target.value)}
           placeholder="Например, куриная грудка"
-          required
           className="border rounded-xl px-3 py-2.5"
         />
       </label>
 
-      {/* Категория */}
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-medium">Категория</span>
         <select
@@ -107,7 +183,6 @@ export default function IngredientForm({
         </select>
       </label>
 
-      {/* Цена и вес упаковки */}
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Цена закупки (₽)</span>
@@ -115,9 +190,9 @@ export default function IngredientForm({
             type="number"
             min="0"
             step="0.01"
+            placeholder="0"
             value={form.purchasePrice}
             onChange={(e) => handleChange('purchasePrice', e.target.value)}
-            required
             className="border rounded-xl px-3 py-2.5"
           />
         </label>
@@ -128,15 +203,14 @@ export default function IngredientForm({
             type="number"
             min="0.01"
             step="0.01"
+            placeholder="1000"
             value={form.packageWeight}
             onChange={(e) => handleChange('packageWeight', e.target.value)}
-            required
             className="border rounded-xl px-3 py-2.5"
           />
         </label>
       </div>
 
-      {/* Остаток и единица измерения */}
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Остаток на кухне</span>
@@ -144,6 +218,7 @@ export default function IngredientForm({
             type="number"
             min="0"
             step="0.01"
+            placeholder="0"
             value={form.stockAmount}
             onChange={(e) => handleChange('stockAmount', e.target.value)}
             className="border rounded-xl px-3 py-2.5"
@@ -154,7 +229,7 @@ export default function IngredientForm({
           <span className="text-sm font-medium">Единица измерения</span>
           <select
             value={form.unit}
-            onChange={(e) => handleChange('unit', e.target.value)}
+            onChange={(e) => handleChange('unit', e.target.value as IngredientUnit)}
             className="border rounded-xl px-3 py-2.5"
           >
             <option value="г">Граммы</option>
@@ -164,7 +239,6 @@ export default function IngredientForm({
         </label>
       </div>
 
-      {/* КБЖУ */}
       <div>
         <h4 className="text-sm font-semibold mb-2">
           Пищевая ценность на 100 г
@@ -183,6 +257,7 @@ export default function IngredientForm({
                 type="number"
                 min="0"
                 step="0.01"
+                placeholder="0"
                 value={form[field]}
                 onChange={(e) => handleChange(field, e.target.value)}
                 className="w-full min-w-0 border rounded-lg px-2 py-2"
@@ -192,7 +267,6 @@ export default function IngredientForm({
         </div>
       </div>
 
-      {/* Кнопки */}
       <div className="flex justify-end gap-2 pt-3">
         <button
           type="button"
@@ -209,7 +283,6 @@ export default function IngredientForm({
           Сохранить
         </button>
       </div>
-
     </form>
   );
 }
