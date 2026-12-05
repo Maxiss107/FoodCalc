@@ -160,8 +160,30 @@ export function RecipeConstructorPage() {
 
   const handleSave = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSaving(true);
     setErrorMessage(null);
+
+    if (!title.trim()) {
+      setErrorMessage('Введите название блюда.');
+      return;
+    }
+
+    if (rows.length === 0) {
+      setErrorMessage('Добавьте хотя бы один ингредиент в рецепт.');
+      return;
+    }
+
+    const hasInvalidAmount = rows.some((r) => !Number.isFinite(r.amount) || r.amount <= 0);
+    if (hasInvalidAmount) {
+      setErrorMessage('Укажите количество больше 0 для каждого ингредиента.');
+      return;
+    }
+
+    if (!Number.isFinite(outputWeight) || outputWeight <= 0) {
+      setErrorMessage('Итоговый выход блюда должен быть больше 0 г.');
+      return;
+    }
+
+    setIsSaving(true);
 
     const payload = {
       title: title.trim(),
@@ -202,7 +224,7 @@ export function RecipeConstructorPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <form onSubmit={handleSave} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 bg-white rounded-2xl border border-gray-200 p-6 shadow-2xs">
           <h2 className="text-lg font-bold text-[#1E293B] mb-4">
             Состав рецепта
@@ -214,7 +236,6 @@ export function RecipeConstructorPage() {
             </label>
             <input
               type="text"
-              required
               disabled={isSaving}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -230,66 +251,72 @@ export function RecipeConstructorPage() {
             <div className="col-span-1" />
           </div>
 
-          <div className="divide-y divide-gray-100">
-            {rows.map((row) => {
-              const ing = ingredients.find((i) => i.id === row.ingredientId) || ingredients[0];
-              const rowCost = Math.round(
-                ing.pricePerUnit * (ing.unit === 'шт' ? row.amount : row.amount / 1000)
-              );
+          {rows.length === 0 ? (
+            <div className="py-8 text-center text-sm text-gray-400 border-b border-gray-100">
+              В рецепте пока нет ингредиентов. Нажмите «+ Добавить ингредиент» ниже.
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {rows.map((row) => {
+                const ing = ingredients.find((i) => i.id === row.ingredientId) || ingredients[0];
+                const rowCost = Math.round(
+                  ing.pricePerUnit * (ing.unit === 'шт' ? row.amount : row.amount / 1000)
+                );
 
-              return (
-                <div key={row.rowId} className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                  <div className="sm:col-span-6">
-                    <select
-                      disabled={isSaving}
-                      value={row.ingredientId}
-                      onChange={(e) => handleChangeIngredient(row.rowId, e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-white text-sm text-[#1E293B] focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
-                    >
-                      {ingredients.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name} ({item.pricePerUnit} ₽/{item.unit === 'шт' ? 'шт' : 'кг'})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                return (
+                  <div key={row.rowId} className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    <div className="sm:col-span-6">
+                      <select
+                        disabled={isSaving}
+                        value={row.ingredientId}
+                        onChange={(e) => handleChangeIngredient(row.rowId, e.target.value)}
+                        className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-white text-sm text-[#1E293B] focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
+                      >
+                        {ingredients.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name} ({item.pricePerUnit} ₽/{item.unit === 'шт' ? 'шт' : 'кг'})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                  <div className="sm:col-span-3 flex items-center gap-2">
-                    <input
-                      type="number"
-                      min={1}
-                      step="any"
-                      disabled={isSaving}
-                      placeholder="0"
-                      value={row.amount === 0 ? '' : row.amount}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        handleChangeAmount(row.rowId, raw === '' ? 0 : Number(raw));
-                      }}
-                      className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm text-[#1E293B] text-right placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
-                    />
-                    <span className="text-sm text-gray-500 w-6 shrink-0">{ing.unit}</span>
-                  </div>
+                    <div className="sm:col-span-3 flex items-center gap-2">
+                      <input
+                        type="number"
+                        min={1}
+                        step="any"
+                        disabled={isSaving}
+                        placeholder="0"
+                        value={row.amount === 0 ? '' : row.amount}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          handleChangeAmount(row.rowId, raw === '' ? 0 : Number(raw));
+                        }}
+                        className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm text-[#1E293B] text-right placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
+                      />
+                      <span className="text-sm text-gray-500 w-6 shrink-0">{ing.unit}</span>
+                    </div>
 
-                  <div className="sm:col-span-2 text-right text-sm font-semibold text-[#1E293B]">
-                    {rowCost} ₽
-                  </div>
+                    <div className="sm:col-span-2 text-right text-sm font-semibold text-[#1E293B]">
+                      {rowCost} ₽
+                    </div>
 
-                  <div className="sm:col-span-1 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveRow(row.rowId)}
-                      disabled={rows.length === 1 || isSaving}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-30 transition cursor-pointer"
-                      aria-label="Удалить ингредиент"
-                    >
-                      ✕
-                    </button>
+                    <div className="sm:col-span-1 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRow(row.rowId)}
+                        disabled={isSaving}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-30 transition cursor-pointer"
+                        aria-label="Удалить ингредиент"
+                      >
+                        ✕
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           <div className="mt-5 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <button
@@ -330,7 +357,6 @@ export function RecipeConstructorPage() {
             </div>
           </div>
         </div>
-
         <div className="lg:col-span-4 bg-white rounded-2xl border border-gray-200 p-6 shadow-2xs sticky top-24">
           <h2 className="text-lg font-bold text-[#1E293B]">
             Расчёт рецепта
@@ -387,7 +413,7 @@ export function RecipeConstructorPage() {
         onClose={() => setIsSavedModalOpen(false)}
         onConfirm={() => {
           setIsSavedModalOpen(false);
-          navigate('/recipes');
+          navigate('/catalog');
         }}
         variant="success"
         title="Готово!"
