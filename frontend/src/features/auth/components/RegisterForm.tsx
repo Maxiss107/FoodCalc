@@ -20,8 +20,8 @@ export function RegisterForm() {
     e.preventDefault();
     setErrorMessage(null);
 
-    if (password.length < 6) {
-      setErrorMessage('Пароль должен содержать минимум 6 символов');
+    if (password.length < 8) {
+      setErrorMessage('Пароль должен содержать минимум 8 символов');
       return;
     }
 
@@ -116,7 +116,7 @@ export function RegisterForm() {
           <input
             type={showPassword ? 'text' : 'password'}
             required
-            minLength={6}
+            minLength={8}
             disabled={isLoading}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -143,7 +143,7 @@ export function RegisterForm() {
           <input
             type={showConfirm ? 'text' : 'password'}
             required
-            minLength={6}
+            minLength={8}
             disabled={isLoading}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
