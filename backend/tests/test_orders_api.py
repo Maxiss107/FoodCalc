@@ -65,14 +65,18 @@ def _post_order(
     *,
     customer_name: str = "Заказ на торт",
     total_price: str = "100.00",
+    weight_grams: str | None = None,
 ) -> dict:
+    item = {"recipe_id": str(recipe.id)}
+    if weight_grams is not None:
+        item["weight_grams"] = weight_grams
     response = client.post(
         "/api/orders",
         data=json.dumps(
             {
                 "customer_name": customer_name,
                 "total_price": total_price,
-                "items": [{"recipe_id": str(recipe.id)}],
+                "items": [item],
             }
         ),
         content_type="application/json",
@@ -184,6 +188,79 @@ def test_order_weight_scales_snapshot_and_shopping(
     )
     assert shopping.status_code == 200
     assert shopping.json()["items"][0]["required_grams"] == "500.00"
+
+
+@pytest.mark.parametrize(
+    ("purchase_price", "package_weight", "recipe_grams", "order_grams", "base", "planned"),
+    [
+        ("1.50", "100.00", "1.00", "100.00", "1.50", "1.65"),
+        ("11.00", "200.00", "3.00", "1.00", "0.06", "0.06"),
+    ],
+)
+def test_weighted_order_rounds_cost_after_scaling(
+    client: Client,
+    user: User,
+    auth_headers: dict[str, str],
+    purchase_price: str,
+    package_weight: str,
+    recipe_grams: str,
+    order_grams: str,
+    base: str,
+    planned: str,
+) -> None:
+    recipe, _ = _make_recipe(
+        user,
+        purchase_price=purchase_price,
+        package_weight=package_weight,
+        amount_grams=recipe_grams,
+    )
+
+    order = _post_order(client, auth_headers, recipe, weight_grams=order_grams)
+
+    item = order["items"][0]
+    snapshot = item["recipe_snapshot"]
+    assert snapshot["base_cost"] == snapshot["items"][0]["item_cost"] == base
+    assert (
+        order["planned_cost"] == item["unit_cost_snapshot"] == snapshot["planned_cost"] == planned
+    )
+
+
+def test_weighted_order_scales_nested_recipe_before_rounding(
+    client: Client, user: User, auth_headers: dict[str, str]
+) -> None:
+    component, ingredient = _make_recipe(
+        user, purchase_price="2.00", package_weight="1.00", amount_grams="1.00"
+    )
+    ingredient.calories = Decimal("40.00")
+    ingredient.save(update_fields=["calories"])
+    component.is_semi_finished = True
+    component.output_weight = Decimal("2.00")
+    component.save(update_fields=["is_semi_finished", "output_weight"])
+    recipe = Recipe.objects.create(owner=user, name="Десерт", output_weight=Decimal("1.00"))
+    RecipeIngredient.objects.create(
+        recipe=recipe, sub_recipe=component, amount_grams=Decimal("0.01")
+    )
+
+    order = _post_order(client, auth_headers, recipe, weight_grams="100.00")
+
+    snapshot = order["items"][0]["recipe_snapshot"]
+    ingredient_snapshot = snapshot["items"][0]
+    assert ingredient_snapshot["ingredient_id"] == str(ingredient.id)
+    assert ingredient_snapshot["amount_grams"] == "0.50"
+    assert (
+        ingredient_snapshot["item_cost"] == snapshot["base_cost"] == order["planned_cost"] == "1.00"
+    )
+    assert snapshot["nutrition_total"]["calories"] == "0.20"
+    assert snapshot["nutrition_per_100g"]["calories"] == "0.20"
+
+    shopping = client.post(
+        f"/api/orders/{order['id']}/shopping-list",
+        data=json.dumps({}),
+        content_type="application/json",
+        **auth_headers,
+    )
+    assert shopping.status_code == 200
+    assert shopping.json()["items"][0]["required_grams"] == "0.50"
 
 
 @pytest.mark.parametrize("weight", ["0", "-1", "10.001"])
