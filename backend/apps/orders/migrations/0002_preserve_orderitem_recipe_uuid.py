@@ -61,7 +61,7 @@ class Migration(migrations.Migration):
                 null=True, blank=True, verbose_name="Actual time (minutes)"
             ),
         ),
-        # Enable the FK constraint after the transfer to avoid pending PostgreSQL trigger events.
+        # Добавляем ограничение после переноса, чтобы отложенные триггеры не мешали смене схемы.
         migrations.AddField(
             model_name="orderitem", name="recipe", field=recipe_field(db_constraint=False)
         ),

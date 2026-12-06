@@ -280,7 +280,7 @@ class Recipe(OwnedModel):
                 "Для расчёта по весу у рецепта должен быть указан вес выхода."
             )
 
-        # Ratios of Decimal inputs can repeat. Keep them exact through half-cent rounding.
+        # Точные дроби нужны, чтобы не потерять половину копейки при округлении.
         weight = Fraction(weight_grams)
         ingredient_totals = self._ingredient_totals(weight / Fraction(recipe_weight))
         priced_ingredients = [
