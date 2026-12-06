@@ -6,8 +6,7 @@ interface AboutModalProps {
   onClose: () => void;
 }
 
-const LICENSES_URL =
-  'https://github.com/Maxiss107/FoodCalc/blob/feature/data-leciense/DATA_LICENSES.md';
+const LICENSES_URL = 'https://github.com/Maxiss107/FoodCalc/blob/main/DATA_LICENSES.md';
 
 export function AboutModal({ isOpen, onClose }: AboutModalProps) {
   return (
