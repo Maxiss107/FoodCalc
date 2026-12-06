@@ -19,7 +19,7 @@ from apps.orders.schemas import (
     ShoppingOverrideItemSchema,
     ShoppingStatus,
 )
-from apps.recipes.models import Recipe
+from apps.recipes.models import Recipe, RecipeOutputWeightError
 
 TWO_PLACES = Decimal("0.01")
 
@@ -229,27 +229,6 @@ def get_order(user: User, order_id: UUID) -> Order:
     return order
 
 
-def _scale_recipe_snapshot(snapshot: dict[str, Any], weight_grams: Decimal) -> None:
-    recipe_weight = Decimal(snapshot["total_weight"])
-    if recipe_weight <= 0:
-        raise HttpError(422, "Для расчёта по весу у рецепта должен быть указан вес выхода.")
-
-    factor = weight_grams / recipe_weight
-
-    def scale(value: str) -> str:
-        return str((Decimal(value) * factor).quantize(TWO_PLACES, rounding=ROUND_HALF_UP))
-
-    snapshot["total_weight"] = str(weight_grams.quantize(TWO_PLACES))
-    snapshot["base_cost"] = scale(snapshot["base_cost"])
-    snapshot["planned_cost"] = scale(snapshot["planned_cost"])
-    snapshot["nutrition_total"] = {
-        name: scale(value) for name, value in snapshot["nutrition_total"].items()
-    }
-    for ingredient in snapshot["items"]:
-        ingredient["amount_grams"] = scale(ingredient["amount_grams"])
-        ingredient["item_cost"] = scale(ingredient["item_cost"])
-
-
 @transaction.atomic
 def create_order(user: User, data: OrderCreateSchema) -> Order:
     order = Order.objects.create(
@@ -265,9 +244,10 @@ def create_order(user: User, data: OrderCreateSchema) -> Order:
         if not recipe:
             raise HttpError(404, "Рецепт не найден.")
 
-        snapshot = recipe.to_snapshot()
-        if item.weight_grams is not None:
-            _scale_recipe_snapshot(snapshot, item.weight_grams)
+        try:
+            snapshot = recipe.to_snapshot(weight_grams=item.weight_grams)
+        except RecipeOutputWeightError as error:
+            raise HttpError(422, str(error)) from error
         planned_cost = Decimal(snapshot["planned_cost"])
         if planned_cost > Decimal("99999999.99"):
             raise HttpError(422, "Себестоимость позиции превышает допустимую сумму.")

@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 from typing import Any
 from uuid import UUID
 
@@ -13,6 +14,18 @@ from core.models import CoreModel, OwnedModel
 TWO_PLACES = Decimal("0.01")
 HUNDRED = Decimal("100.00")
 USED_COMPONENT_MESSAGE = "Этот полуфабрикат входит в состав другого рецепта."
+
+
+class RecipeOutputWeightError(ValueError):
+    """Невозможно рассчитать рецепт на заданный вес без веса выхода."""
+
+
+def _snapshot_decimal(value: Decimal | Fraction) -> str:
+    if isinstance(value, Decimal):
+        return str(value.quantize(TWO_PLACES, rounding=ROUND_HALF_UP))
+    whole, hundredths = divmod(int(abs(value) * 100 + Fraction(1, 2)), 100)
+    sign = "-" if value < 0 else ""
+    return f"{sign}{whole}.{hundredths:02d}"
 
 
 def recipe_path_exists(start_ids: set[UUID], target_id: UUID) -> bool:
@@ -222,52 +235,109 @@ class Recipe(OwnedModel):
             return Decimal("0.00")
         return ((self.total_carbs / weight) * HUNDRED).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
 
-    def _ingredient_amounts(
-        self, factor: Decimal = Decimal("1.00")
-    ) -> Iterator[tuple[Ingredient, Decimal]]:
+    def _ingredient_amounts[Amount: (Decimal, Fraction)](
+        self, factor: Amount
+    ) -> Iterator[tuple[Ingredient, Amount]]:
+        number = type(factor)
         for item in self.items_list:
             if item.ingredient_id is not None:
-                yield item.ingredient, item.amount_grams * factor
+                yield item.ingredient, number(item.amount_grams) * factor
             else:
-                yield from item.sub_recipe._ingredient_amounts(factor * item.sub_recipe_factor)
+                yield from item.sub_recipe._ingredient_amounts(
+                    factor * item._sub_recipe_factor(number)
+                )
 
-    def _snapshot_items(self) -> list[dict[str, str]]:
-        totals: dict[UUID, tuple[Ingredient, Decimal]] = {}
-        for ingredient, amount in self._ingredient_amounts():
-            _, previous = totals.get(ingredient.id, (ingredient, Decimal("0.00")))
+    def _ingredient_totals[Amount: (Decimal, Fraction)](
+        self, factor: Amount
+    ) -> list[tuple[Ingredient, Amount]]:
+        totals: dict[UUID, tuple[Ingredient, Amount]] = {}
+        zero = type(factor)(0)
+        for ingredient, amount in self._ingredient_amounts(factor):
+            _, previous = totals.get(ingredient.id, (ingredient, zero))
             totals[ingredient.id] = (ingredient, previous + amount)
+        return list(totals.values())
 
+    @staticmethod
+    def _snapshot_items(
+        priced_ingredients: list[tuple[Ingredient, Decimal | Fraction, Decimal | Fraction]],
+    ) -> list[dict[str, str]]:
         return [
             {
                 "ingredient_id": str(ingredient.id),
                 "ingredient_name": ingredient.name,
-                "amount_grams": str(amount.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)),
+                "amount_grams": _snapshot_decimal(amount),
                 "purchase_price": str(ingredient.purchase_price),
                 "package_weight": str(ingredient.package_weight),
-                "item_cost": str(
-                    (ingredient.price_per_gram * amount).quantize(
-                        TWO_PLACES, rounding=ROUND_HALF_UP
-                    )
-                ),
+                "item_cost": _snapshot_decimal(cost),
             }
-            for ingredient, amount in totals.values()
+            for ingredient, amount, cost in priced_ingredients
         ]
 
-    def to_snapshot(self) -> dict[str, Any]:
+    def _weighted_snapshot_fields(self, weight_grams: Decimal) -> dict[str, Any]:
+        recipe_weight = self.total_weight
+        if recipe_weight <= 0:
+            raise RecipeOutputWeightError(
+                "Для расчёта по весу у рецепта должен быть указан вес выхода."
+            )
+
+        # Точные дроби нужны, чтобы не потерять половину копейки при округлении.
+        weight = Fraction(weight_grams)
+        ingredient_totals = self._ingredient_totals(weight / Fraction(recipe_weight))
+        priced_ingredients = [
+            (
+                ingredient,
+                amount,
+                amount * Fraction(ingredient.purchase_price) / Fraction(ingredient.package_weight),
+            )
+            for ingredient, amount in ingredient_totals
+        ]
+        base_cost = sum((cost for _, _, cost in priced_ingredients), start=Fraction(0))
+        cost_multiplier = 1 + Fraction(self.safety_margin_percent) / 100
+        nutrition_total = {
+            name: sum(
+                (
+                    Fraction(getattr(ingredient, name)) * amount
+                    for ingredient, amount in ingredient_totals
+                ),
+                start=Fraction(0),
+            )
+            / 100
+            for name in ("calories", "proteins", "fats", "carbs")
+        }
+        return {
+            "total_weight": _snapshot_decimal(weight_grams),
+            "base_cost": _snapshot_decimal(base_cost),
+            "planned_cost": _snapshot_decimal(base_cost * cost_multiplier),
+            "nutrition_total": {
+                name: _snapshot_decimal(value) for name, value in nutrition_total.items()
+            },
+            "nutrition_per_100g": {
+                name: _snapshot_decimal(value * 100 / weight)
+                for name, value in nutrition_total.items()
+            },
+            "items": self._snapshot_items(priced_ingredients),
+        }
+
+    def to_snapshot(self, *, weight_grams: Decimal | None = None) -> dict[str, Any]:
         """
         Формирует неизменяемый снимок (snapshot) рецепта и его состава со всеми
         текущими ценами, граммовками и КБЖУ для сохранения в карточке заказа (OrderItem).
         Гарантирует, что будущие изменения цен или рецептуры в каталоге не исказят
         историю и план-факт созданного заказа.
         """
-        return {
+        metadata = {
             "recipe_id": str(self.id),
             "name": self.name,
             "is_semi_finished": self.is_semi_finished,
             "instructions": self.instructions,
+            "safety_margin_percent": str(self.safety_margin_percent),
+        }
+        if weight_grams is not None:
+            return metadata | self._weighted_snapshot_fields(weight_grams)
+
+        return metadata | {
             "total_weight": str(self.total_weight),
             "base_cost": str(self.base_cost),
-            "safety_margin_percent": str(self.safety_margin_percent),
             "planned_cost": str(self.planned_cost),
             "nutrition_total": {
                 "calories": str(self.total_calories),
@@ -281,7 +351,12 @@ class Recipe(OwnedModel):
                 "fats": str(self.fats_per_100g),
                 "carbs": str(self.carbs_per_100g),
             },
-            "items": self._snapshot_items(),
+            "items": self._snapshot_items(
+                [
+                    (ingredient, amount, ingredient.price_per_gram * amount)
+                    for ingredient, amount in self._ingredient_totals(Decimal("1.00"))
+                ]
+            ),
         }
 
 
@@ -366,8 +441,11 @@ class RecipeIngredient(CoreModel):
 
     @property
     def sub_recipe_factor(self) -> Decimal:
-        weight = self.sub_recipe.total_weight
-        return self.amount_grams / weight if weight > 0 else Decimal("0.00")
+        return self._sub_recipe_factor(Decimal)
+
+    def _sub_recipe_factor[Amount: (Decimal, Fraction)](self, number: type[Amount]) -> Amount:
+        weight = number(self.sub_recipe.total_weight)
+        return number(self.amount_grams) / weight if weight > 0 else number(0)
 
     @property
     def cost(self) -> Decimal:

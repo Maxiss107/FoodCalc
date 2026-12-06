@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Info } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { AboutModal } from '../common/AboutModal';
 import { authApi } from '../../services/authApi';
 
 interface NavItem {
@@ -53,6 +55,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
     ? new URLSearchParams(search).get('tab') === 'recipes' ? 'recipes' : 'ingredients'
     : normalizedPath.split('/')[1];
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
 
   const handleConfirmLogout = () => {
     authApi.logout();
@@ -118,6 +121,18 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           ))}
         </nav>
 
+        {/* Информация о проекте */}
+        <div className="px-4 pb-2">
+          <button
+            type="button"
+            onClick={() => setIsAboutModalOpen(true)}
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium text-[var(--text-muted)] hover:bg-gray-100 hover:text-[var(--text-main)] transition-colors cursor-pointer"
+          >
+            <Info size={16} className="shrink-0" />
+            <span>О проекте и лицензиях</span>
+          </button>
+        </div>
+
         {/* Кнопка вызова модалки выхода */}
         <div className="p-4 border-t border-[var(--border-subtle)]">
           <button
@@ -144,6 +159,11 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       </aside>
 
       {/* Модальное окно подтверждения выхода по макету 07_Modal_Windows 2 */}
+      <AboutModal
+        isOpen={isAboutModalOpen}
+        onClose={() => setIsAboutModalOpen(false)}
+      />
+
       <ConfirmModal
         isOpen={isLogoutModalOpen}
         onClose={() => setIsLogoutModalOpen(false)}
