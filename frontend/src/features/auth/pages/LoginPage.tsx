@@ -32,11 +32,11 @@ function FoodCalcLogo({ className = 'w-11 h-11' }: { className?: string }) {
 
 export function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#DCE3EC] p-4 sm:p-6">
+    <div className="fc-auth-shell min-h-screen flex items-center justify-center bg-[#F3F5FA] p-4 sm:p-6">
       {/* Главная белая карточка */}
-      <div className="w-full max-w-[1020px] bg-white rounded-[28px] shadow-xl p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12">
+      <div className="w-full max-w-[1284px] bg-white rounded-[28px] shadow-xl p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[470px_minmax(0,1fr)]">
         {/* Левый оранжевый блок — 1 в 1 по эталону */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[22px] bg-[#F59544] p-9 text-white relative overflow-hidden min-h-[610px]">
+        <div className="hidden lg:flex flex-col justify-between rounded-[22px] bg-gradient-to-b from-[#FF9D4B] to-[#F58236] p-9 text-white relative overflow-hidden min-h-[630px] xl:min-h-[730px]">
           {/* Светлый круглый блик в правом верхнем углу */}
           <div className="w-44 h-44 rounded-full bg-white/15 absolute -top-8 -right-10 pointer-events-none" />
 
@@ -51,7 +51,7 @@ export function LoginPage() {
               Готовить проще,
               <br />с FoodCalc.
             </h2>
-            <p className="mt-4 text-[14px] text-white/90 leading-relaxed max-w-[300px]">
+            <p className="mt-4 text-[16px] text-white/90 leading-relaxed max-w-[300px]">
               Войдите в FoodCalc — ваши рецепты,
               <br />
               расчёты и любимые блюда всегда рядом.
@@ -88,12 +88,12 @@ export function LoginPage() {
         </div>
 
         {/* Правая часть с формой входа */}
-        <div className="lg:col-span-7 flex flex-col justify-center px-6 py-10 sm:px-14">
-          <div className="w-full max-w-md mx-auto">
-            <h1 className="text-3xl font-bold text-[#1E293B]">
+        <div className="flex flex-col justify-center px-6 py-10 sm:px-14">
+          <div className="w-full max-w-[620px] mx-auto">
+            <h1 className="text-[30px] sm:text-[38px] font-bold text-[#1E293B]">
               С возвращением!
             </h1>
-            <p className="text-sm text-gray-500 mt-2 mb-8">
+            <p className="text-[15px] sm:text-[17px] text-[#7B879B] mt-2 mb-8">
               Войдите, чтобы продолжить готовить с удовольствием
             </p>
 

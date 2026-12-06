@@ -1,14 +1,21 @@
+/* Local WOFF2 assets are provided by the @fontsource npm packages. */
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/500.css";
+@import "@fontsource/nunito/600.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/lora/600.css";
+@import "@fontsource/lora/700.css";
 @import "tailwindcss";
 
 :root {
   /* Основные цвета фона и карточек */
-  --bg-page: #f8f9fb;
+  --bg-page: #f4f6fb;
   --bg-surface: #ffffff;
-  --border-subtle: #e5e7eb;
+  --border-subtle: #e5e9f2;
 
   /* Текст */
-  --text-main: #111827;
-  --text-muted: #6b7280;
+  --text-main: #172238;
+  --text-muted: #7b879b;
 
   /* Фирменный оранжевый акцент из Figma */
   --accent-primary: #f58220;
@@ -23,7 +30,7 @@
 
 @layer base {
   body {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Nunito', 'Segoe UI', sans-serif;
     font-size: 16px;
     line-height: 1.5;
     background-color: var(--bg-page);
@@ -31,6 +38,18 @@
   }
 
   h1, h2, h3 {
-    font-family: 'Lora', serif;
+    font-family: 'Nunito', 'Segoe UI', sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Auth screens in the Figma reference use larger, accessible controls. */
+@layer components {
+  .fc-auth-shell input:not([type="checkbox"]) {
+    min-height: 56px;
+  }
+
+  .fc-auth-shell button[type="submit"] {
+    min-height: 56px;
   }
 }

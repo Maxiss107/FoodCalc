@@ -27,9 +27,9 @@ function FoodCalcLogo({ className = 'w-11 h-11' }: { className?: string }) {
 
 export function RegisterPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#DCE3EC] p-4 sm:p-6">
-      <div className="w-full max-w-[1020px] bg-white rounded-[28px] shadow-xl p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12">
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[22px] bg-[#F59544] p-9 text-white relative overflow-hidden min-h-[610px]">
+    <div className="fc-auth-shell min-h-screen flex items-center justify-center bg-[#F3F5FA] p-4 sm:p-6">
+      <div className="w-full max-w-[1284px] bg-white rounded-[28px] shadow-xl p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[470px_minmax(0,1fr)]">
+        <div className="hidden lg:flex flex-col justify-between rounded-[22px] bg-gradient-to-b from-[#FF9D4B] to-[#F58236] p-9 text-white relative overflow-hidden min-h-[630px] xl:min-h-[730px]">
           <div className="w-44 h-44 rounded-full bg-white/15 absolute -top-8 -right-10 pointer-events-none" />
 
           <div className="relative z-10">
@@ -42,7 +42,7 @@ export function RegisterPage() {
               Готовить проще,
               <br />с FoodCalc.
             </h2>
-            <p className="mt-4 text-[14px] text-white/90 leading-relaxed max-w-[300px]">
+            <p className="mt-4 text-[16px] text-white/90 leading-relaxed max-w-[300px]">
               Создайте аккаунт — ваши рецепты,
               <br />
               расчёты и любимые блюда всегда рядом.
@@ -75,12 +75,12 @@ export function RegisterPage() {
           </svg>
         </div>
 
-        <div className="lg:col-span-7 flex flex-col justify-center px-6 py-8 sm:px-14">
-          <div className="w-full max-w-md mx-auto">
-            <h1 className="text-3xl font-bold text-[#1E293B]">
+        <div className="flex flex-col justify-center px-6 py-8 sm:px-14">
+          <div className="w-full max-w-[620px] mx-auto">
+            <h1 className="text-[30px] sm:text-[38px] font-bold text-[#1E293B]">
               Создать аккаунт
             </h1>
-            <p className="text-sm text-gray-500 mt-2 mb-6">
+            <p className="text-[15px] sm:text-[17px] text-[#7B879B] mt-2 mb-6">
               Зарегистрируйтесь, чтобы начать готовить с удовольствием
             </p>
 
