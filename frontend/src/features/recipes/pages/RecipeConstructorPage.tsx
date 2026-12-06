@@ -1,18 +1,29 @@
-import { useState, useMemo, useEffect, type SyntheticEvent } from 'react';
+import { useState, useMemo, useEffect, useRef, type SyntheticEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../services/api';
 import { recipesApi } from '../../../services/recipesApi';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal';
+import { buildRecipePayload, MAX_WEIGHT, RecipeValidationError } from '../utils/recipePayload';
+import {
+  applySafetyMargin,
+  calculateIngredientCost,
+  calculatePortion,
+  calculateSubRecipePortion,
+  sumDecimals,
+} from '../../../utils/recipeCalculations';
 
 interface AvailableIngredient {
   id: string;
   name: string;
   pricePerUnit: number;
+  price: number | string;
+  priceWeight: number | string;
+  nutritionWeight: number | string;
   unit: 'г' | 'мл' | 'шт';
-  calories: number;
-  proteins: number;
-  fats: number;
-  carbs: number;
+  calories: number | string;
+  proteins: number | string;
+  fats: number | string;
+  carbs: number | string;
   isSubRecipe?: boolean;
 }
 
@@ -23,38 +34,56 @@ interface RecipeRow {
 }
 
 const MOCK_INGREDIENTS: AvailableIngredient[] = [
-  { id: '1', name: 'Куриное филе', pricePerUnit: 320, unit: 'г', calories: 165, proteins: 31, fats: 3.6, carbs: 0 },
-  { id: '2', name: 'Рис', pricePerUnit: 120, unit: 'г', calories: 344, proteins: 6.7, fats: 0.7, carbs: 78.9 },
-  { id: '3', name: 'Сливки 10%', pricePerUnit: 320, unit: 'мл', calories: 118, proteins: 3, fats: 10, carbs: 4.5 },
-  { id: '4', name: 'Сыр российский', pricePerUnit: 450, unit: 'г', calories: 364, proteins: 23.2, fats: 29.5, carbs: 0 },
-  { id: '5', name: 'Мука пшеничная', pricePerUnit: 65, unit: 'г', calories: 334, proteins: 10.3, fats: 1.1, carbs: 70.6 },
+  { id: '1', name: 'Куриное филе', pricePerUnit: 320, price: 320, priceWeight: 1000, nutritionWeight: 100, unit: 'г', calories: 165, proteins: 31, fats: 3.6, carbs: 0 },
+  { id: '2', name: 'Рис', pricePerUnit: 120, price: 120, priceWeight: 1000, nutritionWeight: 100, unit: 'г', calories: 344, proteins: 6.7, fats: 0.7, carbs: 78.9 },
+  { id: '3', name: 'Сливки 10%', pricePerUnit: 320, price: 320, priceWeight: 1000, nutritionWeight: 100, unit: 'мл', calories: 118, proteins: 3, fats: 10, carbs: 4.5 },
+  { id: '4', name: 'Сыр российский', pricePerUnit: 450, price: 450, priceWeight: 1000, nutritionWeight: 100, unit: 'г', calories: 364, proteins: 23.2, fats: 29.5, carbs: 0 },
+  { id: '5', name: 'Мука пшеничная', pricePerUnit: 65, price: 65, priceWeight: 1000, nutritionWeight: 100, unit: 'г', calories: 334, proteins: 10.3, fats: 1.1, carbs: 70.6 },
 ];
 
 export function RecipeConstructorPage() {
-  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  // При смене рецепта создаём отдельную форму со своими состоянием и запросами.
+  return <RecipeConstructorForm key={id ?? 'new'} id={id} />;
+}
+
+function RecipeConstructorForm({ id }: { id: string | undefined }) {
+  const navigate = useNavigate();
   const isEditMode = Boolean(id);
+  const isMockMode = import.meta.env.VITE_MOCK_AUTH === 'true';
 
   const [title, setTitle] = useState('');
   const [instructions, setInstructions] = useState('');
   const [isSemiFinished, setIsSemiFinished] = useState(false);
   const [safetyMarginPercent, setSafetyMarginPercent] = useState(0);
   const [customOutputWeight, setCustomOutputWeight] = useState<number | null>(null);
-  const [ingredients, setIngredients] = useState<AvailableIngredient[]>(MOCK_INGREDIENTS);
-  const [rows, setRows] = useState<RecipeRow[]>([
-    { rowId: 'r1', ingredientId: '1', amount: 250 },
-    { rowId: 'r2', ingredientId: '2', amount: 100 },
-  ]);
+  const [ingredients, setIngredients] = useState<AvailableIngredient[]>(() =>
+    isMockMode ? MOCK_INGREDIENTS : []
+  );
+  const [rows, setRows] = useState<RecipeRow[]>(() =>
+    isMockMode
+      ? [
+          { rowId: 'r1', ingredientId: '1', amount: 250 },
+          { rowId: 'r2', ingredientId: '2', amount: 100 },
+        ]
+      : []
+  );
+  const [isLoadingData, setIsLoadingData] = useState(!isMockMode);
+  const [hasLoadError, setHasLoadError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavedModalOpen, setIsSavedModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const savedRecipeIdRef = useRef<string | null>(null);
+  const saveInFlightRef = useRef(false);
 
   useEffect(() => {
-    if (import.meta.env.VITE_MOCK_AUTH === 'true') return;
+    if (isMockMode) return;
 
     let cancelled = false;
 
     async function loadEditorData() {
+      setIsLoadingData(true);
+      setHasLoadError(false);
       try {
         const [ingredientData, recipeData] = await Promise.all([
           recipesApi.getIngredients(),
@@ -65,12 +94,16 @@ export function RecipeConstructorPage() {
         const ingredientOptions: AvailableIngredient[] = ingredientData.map((item) => ({
           id: item.id,
           name: item.name,
-          pricePerUnit: Number(item.price_per_gram) * 1000,
+          // price_per_gram в API округлён до копеек и не подходит для расчёта.
+          pricePerUnit: calculatePortion(item.purchase_price, 1000, item.package_weight),
+          price: item.purchase_price,
+          priceWeight: item.package_weight,
+          nutritionWeight: 100,
           unit: 'г',
-          calories: Number(item.calories ?? 0),
-          proteins: Number(item.proteins ?? 0),
-          fats: Number(item.fats ?? 0),
-          carbs: Number(item.carbs ?? 0),
+          calories: item.calories ?? 0,
+          proteins: item.proteins ?? 0,
+          fats: item.fats ?? 0,
+          carbs: item.carbs ?? 0,
           isSubRecipe: false,
         }));
 
@@ -79,14 +112,16 @@ export function RecipeConstructorPage() {
           .map((recipe) => ({
             id: `recipe:${recipe.id}`,
             name: `${recipe.name} (полуфабрикат)`,
-            pricePerUnit: Number(recipe.total_weight) > 0
-              ? Number(recipe.planned_cost) * 1000 / Number(recipe.total_weight)
-              : 0,
+            // Запас полуфабриката не входит в себестоимость родительского рецепта.
+            pricePerUnit: calculatePortion(recipe.base_cost, 1000, recipe.total_weight),
+            price: recipe.base_cost,
+            priceWeight: recipe.total_weight,
+            nutritionWeight: recipe.total_weight,
             unit: 'г',
-            calories: Number(recipe.calories_per_100g ?? 0),
-            proteins: Number(recipe.proteins_per_100g ?? 0),
-            fats: Number(recipe.fats_per_100g ?? 0),
-            carbs: Number(recipe.carbs_per_100g ?? 0),
+            calories: recipe.total_calories,
+            proteins: recipe.total_proteins,
+            fats: recipe.total_fats,
+            carbs: recipe.total_carbs,
             isSubRecipe: true,
           }));
 
@@ -106,71 +141,95 @@ export function RecipeConstructorPage() {
             amount: Number(item.amount_grams),
           })));
         } else if (ingredientOptions.length + semiFinishedOptions.length > 0) {
+          setCustomOutputWeight(null);
           const first = ingredientOptions[0] ?? semiFinishedOptions[0];
           setRows([{ rowId: 'initial-row', ingredientId: first.id, amount: 100 }]);
+        } else {
+          setCustomOutputWeight(null);
+          // Не оставляем тестовые ID (например, "1") в реальном режиме:
+          // backend ожидает UUID существующих ингредиентов.
+          setRows([]);
         }
       } catch (error) {
         if (!cancelled) {
+          setHasLoadError(true);
           setErrorMessage(error instanceof ApiError
             ? error.message
             : 'Не удалось загрузить ингредиенты и рецепты.');
         }
+      } finally {
+        if (!cancelled) setIsLoadingData(false);
       }
     }
 
     void loadEditorData();
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, isMockMode]);
 
   const totals = useMemo(() => {
-    let cost = 0;
-    let calories = 0;
-    let proteins = 0;
-    let fats = 0;
-    let carbs = 0;
-    let rawWeight = 0;
-
-    rows.forEach((row) => {
-      const ing = ingredients.find((item) => item.id === row.ingredientId);
-      if (!ing || row.amount <= 0) return;
-
-      const factor = ing.unit === 'шт' ? row.amount : row.amount / 1000;
-      const macroFactor = ing.unit === 'шт' ? row.amount : row.amount / 100;
-
-      if (ing.unit === 'г' || ing.unit === 'мл') {
-        rawWeight += row.amount;
-      }
-
-      cost += ing.pricePerUnit * factor;
-      calories += ing.calories * macroFactor;
-      proteins += ing.proteins * macroFactor;
-      fats += ing.fats * macroFactor;
-      carbs += ing.carbs * macroFactor;
-    });
-
-    return {
-      cost: Math.round(cost),
-      calories: Math.round(calories),
-      proteins: Math.round(proteins * 10) / 10,
-      fats: Math.round(fats * 10) / 10,
-      carbs: Math.round(carbs * 10) / 10,
-      rawWeight: Math.round(rawWeight),
-    };
-  }, [rows, ingredients]);
+    const validRows = rows.filter((row) =>
+      Number.isFinite(row.amount) && row.amount > 0 && row.amount <= MAX_WEIGHT
+    );
+    const rawWeight = sumDecimals(validRows.map((row) => row.amount));
+    try {
+      // Как в backend: округляем каждую строку, суммируем, затем применяем запас.
+      const portions = validRows.flatMap((row) => {
+        const ing = ingredients.find((item) => item.id === row.ingredientId);
+        if (!ing) return [];
+        const nutritionPortion = ing.isSubRecipe ? calculateSubRecipePortion : calculatePortion;
+        return [{
+          rowId: row.rowId,
+          cost: ing.isSubRecipe
+            ? calculateSubRecipePortion(ing.price, row.amount, ing.priceWeight)
+            : calculateIngredientCost(ing.price, row.amount, ing.priceWeight),
+          calories: nutritionPortion(ing.calories, row.amount, ing.nutritionWeight),
+          proteins: nutritionPortion(ing.proteins, row.amount, ing.nutritionWeight),
+          fats: nutritionPortion(ing.fats, row.amount, ing.nutritionWeight),
+          carbs: nutritionPortion(ing.carbs, row.amount, ing.nutritionWeight),
+        }];
+      });
+      const margin = Number.isFinite(safetyMarginPercent)
+        && safetyMarginPercent >= 0 && safetyMarginPercent <= 100
+        ? safetyMarginPercent : 0;
+      return {
+        cost: applySafetyMargin(sumDecimals(portions.map((portion) => portion.cost)), margin),
+        calories: sumDecimals(portions.map((portion) => portion.calories)),
+        proteins: sumDecimals(portions.map((portion) => portion.proteins)),
+        fats: sumDecimals(portions.map((portion) => portion.fats)),
+        carbs: sumDecimals(portions.map((portion) => portion.carbs)),
+        rawWeight,
+        rowCosts: new Map(portions.map((portion) => [portion.rowId, portion.cost])),
+        calculationError: null,
+      };
+    } catch (error) {
+      return {
+        cost: 0, calories: 0, proteins: 0, fats: 0, carbs: 0, rawWeight,
+        rowCosts: new Map<string, number>(),
+        calculationError: error instanceof Error ? error.message : 'Не удалось рассчитать рецепт.',
+      };
+    }
+  }, [rows, ingredients, safetyMarginPercent]);
 
   const outputWeight = customOutputWeight !== null ? customOutputWeight : totals.rawWeight;
+  const canAddRow = ingredients.some((item) =>
+    !rows.some((row) => row.ingredientId === item.id)
+  );
 
   const handleAddRow = () => {
-    const defaultIng = ingredients.at(0);
-    if (!defaultIng) return;
-    setRows((prev) => [
-      ...prev,
-      {
-        rowId: String(Date.now()),
-        ingredientId: defaultIng.id,
-        amount: 100,
-      },
-    ]);
+    setRows((prev) => {
+      const unusedIngredient = ingredients.find((item) =>
+        !prev.some((row) => row.ingredientId === item.id)
+      );
+      if (!unusedIngredient) return prev;
+      return [
+        ...prev,
+        {
+          rowId: `new-${unusedIngredient.id}-${Date.now()}`,
+          ingredientId: unusedIngredient.id,
+          amount: 100,
+        },
+      ];
+    });
   };
 
   const handleRemoveRow = (rowId: string) => {
@@ -178,68 +237,77 @@ export function RecipeConstructorPage() {
   };
 
   const handleChangeIngredient = (rowId: string, ingredientId: string) => {
-    setRows((prev) =>
-      prev.map((r) => (r.rowId === rowId ? { ...r, ingredientId } : r))
-    );
+    if (rows.some((row) => row.rowId !== rowId && row.ingredientId === ingredientId)) {
+      setErrorMessage('Этот компонент уже добавлен. Измените его количество в существующей строке.');
+      return;
+    }
+    setRows((prev) => {
+      if (prev.some((row) => row.rowId !== rowId && row.ingredientId === ingredientId)) return prev;
+      return prev.map((row) => row.rowId === rowId ? { ...row, ingredientId } : row);
+    });
   };
 
   const handleChangeAmount = (rowId: string, amount: number) => {
     setRows((prev) =>
-      prev.map((r) => (r.rowId === rowId ? { ...r, amount: Math.max(0, amount) } : r))
+      prev.map((r) => (r.rowId === rowId ? { ...r, amount } : r))
     );
   };
 
   const handleSave = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSaving(true);
+    if (saveInFlightRef.current || isSaving || isSavedModalOpen) return;
     setErrorMessage(null);
 
-    if (!title.trim()) {
-      setErrorMessage('Введите название рецепта.');
-      setIsSaving(false);
+    if (isMockMode) {
+      setErrorMessage('Сохранение недоступно в демонстрационном режиме.');
       return;
     }
-    if (rows.length === 0 || rows.some((row) => row.amount <= 0)) {
-      setErrorMessage('Добавьте компоненты и укажите положительную граммовку.');
-      setIsSaving(false);
+    if (isLoadingData) {
+      setErrorMessage('Дождитесь загрузки ингредиентов и рецептов.');
       return;
     }
-
-    const payload = {
-      name: title.trim(),
-      instructions,
-      is_semi_finished: isSemiFinished,
-      output_weight: outputWeight > 0 ? outputWeight : null,
-      safety_margin_percent: safetyMarginPercent,
-      items: rows.map((row) => row.ingredientId.startsWith('recipe:')
-        ? {
-            sub_recipe_id: row.ingredientId.slice('recipe:'.length),
-            amount_grams: row.amount,
-          }
-        : {
-            ingredient_id: row.ingredientId,
-            amount_grams: row.amount,
-          }),
-    };
-
+    if (hasLoadError) {
+      setErrorMessage('Данные редактора загрузились не полностью. Обновите страницу перед сохранением.');
+      return;
+    }
+    if (totals.calculationError) {
+      setErrorMessage(totals.calculationError);
+      return;
+    }
     try {
-      if (import.meta.env.VITE_MOCK_AUTH !== 'true') {
-        if (isEditMode && id) {
-          await recipesApi.updateRecipe(id, payload);
-        } else {
-          await recipesApi.createRecipe(payload);
-        }
-      }
+      const payload = buildRecipePayload({
+        title,
+        instructions,
+        isSemiFinished,
+        safetyMarginPercent,
+        outputWeight: customOutputWeight,
+        rows,
+        availableComponentIds: ingredients.map((item) => item.id),
+      });
+      saveInFlightRef.current = true;
+      setIsSaving(true);
+      const existingId = id ?? savedRecipeIdRef.current;
+      const savedRecipe = existingId
+        ? await recipesApi.updateRecipe(existingId, payload)
+        : await recipesApi.createRecipe(payload);
+      // Повторная отправка после успешного создания не создаёт вторую запись.
+      savedRecipeIdRef.current = savedRecipe.id;
       setIsSavedModalOpen(true);
     } catch (error) {
-      if (error instanceof ApiError) {
+      if (error instanceof ApiError || error instanceof RecipeValidationError) {
         setErrorMessage(error.message);
       } else {
         setErrorMessage('Не удалось сохранить рецепт. Проверьте подключение к серверу.');
       }
     } finally {
+      saveInFlightRef.current = false;
       setIsSaving(false);
     }
+  };
+
+  const handleSavedClose = () => {
+    setIsSavedModalOpen(false);
+    navigate('/catalog?tab=recipes', { replace: true });
   };
   return (
     <div className="max-w-6xl mx-auto">
@@ -252,7 +320,18 @@ export function RecipeConstructorPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {isMockMode && (
+        <p className="mb-4 text-sm text-amber-700">
+          Сохранение недоступно в демонстрационном режиме.
+        </p>
+      )}
+      {hasLoadError && (
+        <p role="alert" className="mb-4 text-sm text-red-600">
+          Данные редактора загрузились не полностью. Обновите страницу, чтобы повторить загрузку.
+        </p>
+      )}
+
+      <form onSubmit={handleSave} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 bg-white rounded-2xl border border-gray-200 p-6 shadow-2xs">
           <h2 className="text-lg font-bold text-[#1E293B] mb-4">
             Состав рецепта
@@ -264,7 +343,7 @@ export function RecipeConstructorPage() {
             </label>
             <input
               type="text"
-              required
+              maxLength={255}
               disabled={isSaving}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -289,7 +368,7 @@ export function RecipeConstructorPage() {
                 type="number"
                 min={0}
                 max={100}
-                step="0.1"
+                step="0.01"
                 value={safetyMarginPercent}
                 disabled={isSaving}
                 onChange={(event) => setSafetyMarginPercent(Number(event.target.value))}
@@ -317,11 +396,26 @@ export function RecipeConstructorPage() {
             <div className="col-span-1" />
           </div>
 
+          {isLoadingData && (
+            <p className="py-4 text-sm text-gray-500">Загружаем ингредиенты и рецепты...</p>
+          )}
+          {!isLoadingData && ingredients.length === 0 && (
+            <p className="py-4 text-sm text-amber-700">
+              В каталоге пока нет ингредиентов. Сначала добавьте их на странице каталога.
+            </p>
+          )}
+
+          {!isLoadingData && ingredients.length > 0 && rows.length === 0 && (
+            <div className="py-8 text-center text-sm text-gray-400 border-b border-gray-100">
+              В рецепте пока нет ингредиентов. Нажмите «+ Добавить ингредиент» ниже.
+            </div>
+          )}
+
           <div className="divide-y divide-gray-100">
             {rows.map((row) => {
               const ing = ingredients.find((i) => i.id === row.ingredientId) ?? ingredients[0];
               if (!ing) return null;
-              const rowCost = Math.round(ing.pricePerUnit * row.amount / 1000);
+              const rowCost = totals.rowCosts.get(row.rowId) ?? 0;
 
               return (
                 <div key={row.rowId} className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
@@ -333,8 +427,12 @@ export function RecipeConstructorPage() {
                       className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-white text-sm text-[#1E293B] focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
                     >
                       {ingredients.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name} ({item.pricePerUnit.toFixed(2)} ₽/кг)
+                        <option
+                          key={item.id}
+                          value={item.id}
+                          disabled={rows.some((other) => other.rowId !== row.rowId && other.ingredientId === item.id)}
+                        >
+                          {item.name} ({item.pricePerUnit.toFixed(2)} ₽/{item.unit === 'шт' ? 'шт' : 'кг'})
                         </option>
                       ))}
                     </select>
@@ -343,8 +441,9 @@ export function RecipeConstructorPage() {
                   <div className="sm:col-span-3 flex items-center gap-2">
                     <input
                       type="number"
-                      min={1}
-                      step="any"
+                      min={0.01}
+                      max={MAX_WEIGHT}
+                      step="0.01"
                       disabled={isSaving}
                       placeholder="0"
                       value={row.amount === 0 ? '' : row.amount}
@@ -358,14 +457,14 @@ export function RecipeConstructorPage() {
                   </div>
 
                   <div className="sm:col-span-2 text-right text-sm font-semibold text-[#1E293B]">
-                    {rowCost} ₽
+                    {totals.calculationError ? '—' : rowCost.toFixed(2)} ₽
                   </div>
 
                   <div className="sm:col-span-1 flex justify-end">
                     <button
                       type="button"
                       onClick={() => handleRemoveRow(row.rowId)}
-                      disabled={rows.length === 1 || isSaving}
+                      disabled={isSaving}
                       className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-30 transition cursor-pointer"
                       aria-label="Удалить ингредиент"
                     >
@@ -380,7 +479,7 @@ export function RecipeConstructorPage() {
           <div className="mt-5 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <button
               type="button"
-              disabled={isSaving}
+              disabled={isSaving || isLoadingData || hasLoadError || !canAddRow}
               onClick={handleAddRow}
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#EC7E27] hover:text-[#d96507] disabled:opacity-50 cursor-pointer"
             >
@@ -392,21 +491,24 @@ export function RecipeConstructorPage() {
               <span className="text-sm text-gray-500">Выход блюда:</span>
               <input
                 type="number"
-                min={1}
+                min={0.01}
+                max={MAX_WEIGHT}
+                step="0.01"
                 disabled={isSaving}
                 placeholder="0"
-                value={outputWeight === 0 ? '' : outputWeight}
+                value={customOutputWeight === null && outputWeight === 0 ? '' : outputWeight}
                 onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setCustomOutputWeight(val > 0 ? val : null);
+                  const raw = e.target.value;
+                  setCustomOutputWeight(raw === '' ? null : Number(raw));
                 }}
                 className="w-24 h-9 px-3 rounded-lg border border-gray-200 bg-[#F8FAFC] text-sm font-semibold text-[#1E293B] text-right placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
               />
               <span className="text-sm text-gray-500">г</span>
-              {customOutputWeight !== null && customOutputWeight !== totals.rawWeight && (
+              {customOutputWeight !== null && (
                 <button
                   type="button"
                   onClick={() => setCustomOutputWeight(null)}
+                  disabled={isSaving}
                   title="Вернуть сумму веса ингредиентов"
                   className="text-xs text-[#EC7E27] hover:underline cursor-pointer"
                 >
@@ -430,9 +532,12 @@ export function RecipeConstructorPage() {
               Себестоимость блюда
             </div>
             <div className="text-3xl font-bold text-[#EC7E27] mt-1">
-              {totals.cost} ₽
+              {totals.calculationError ? '—' : totals.cost.toFixed(2)} ₽
             </div>
           </div>
+          {totals.calculationError && (
+            <p role="alert" className="mb-4 text-sm text-red-600">{totals.calculationError}</p>
+          )}
 
           <div className="mb-6">
             <div className="text-sm font-semibold text-[#1E293B] mb-3">
@@ -441,40 +546,37 @@ export function RecipeConstructorPage() {
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between py-1.5 border-b border-gray-100">
                 <span className="text-gray-500">Калории</span>
-                <span className="font-semibold text-[#1E293B]">{totals.calories} ккал</span>
+                <span className="font-semibold text-[#1E293B]">{totals.calculationError ? '—' : totals.calories} ккал</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-gray-100">
                 <span className="text-gray-500">Белки</span>
-                <span className="font-semibold text-[#1E293B]">{totals.proteins} г</span>
+                <span className="font-semibold text-[#1E293B]">{totals.calculationError ? '—' : totals.proteins} г</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-gray-100">
                 <span className="text-gray-500">Жиры</span>
-                <span className="font-semibold text-[#1E293B]">{totals.fats} г</span>
+                <span className="font-semibold text-[#1E293B]">{totals.calculationError ? '—' : totals.fats} г</span>
               </div>
               <div className="flex justify-between py-1.5">
                 <span className="text-gray-500">Углеводы</span>
-                <span className="font-semibold text-[#1E293B]">{totals.carbs} г</span>
+                <span className="font-semibold text-[#1E293B]">{totals.calculationError ? '—' : totals.carbs} г</span>
               </div>
             </div>
           </div>
 
           <button
             type="submit"
-            disabled={isSaving}
+            disabled={isSaving || isLoadingData || hasLoadError || isMockMode || ingredients.length === 0}
             className="w-full h-12 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] disabled:opacity-60 text-white font-semibold text-sm shadow-md shadow-orange-500/20 transition-all cursor-pointer"
           >
-            {isSaving ? 'Сохраняем...' : 'Сохранить рецепт'}
+            {isLoadingData ? 'Загружаем данные...' : isSaving ? 'Сохраняем...' : 'Сохранить рецепт'}
           </button>
         </div>
       </form>
 
       <ConfirmModal
         isOpen={isSavedModalOpen}
-        onClose={() => setIsSavedModalOpen(false)}
-        onConfirm={() => {
-          setIsSavedModalOpen(false);
-          navigate('/recipes');
-        }}
+        onClose={handleSavedClose}
+        onConfirm={handleSavedClose}
         variant="success"
         title="Готово!"
         description="Рецепт успешно сохранён в ваш каталог."

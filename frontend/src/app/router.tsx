@@ -33,11 +33,11 @@ export const router = createBrowserRouter([
           },
           {
             path: '/ingredients',
-            element: <Navigate to="/catalog" replace />,
+            element: <Navigate to="/catalog?tab=ingredients" replace />,
           },
           {
             path: '/recipes',
-            element: <Navigate to="/catalog" replace />,
+            element: <Navigate to="/catalog?tab=recipes" replace />,
           },
           {
             path: '/recipes/new',

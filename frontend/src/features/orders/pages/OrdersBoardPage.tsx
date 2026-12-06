@@ -14,7 +14,7 @@ import { ConfirmModal } from '../../../components/ui/ConfirmModal';
 const INITIAL_MOCK_ORDERS: OrderDto[] = [
   {
     id: 'ord-101',
-    number: 101,
+    number: '101',
     client_name: 'Клиент #1',
     recipe_id: 'rec-1',
     recipe_title: 'Торт «Наполеон»',
@@ -32,7 +32,7 @@ const INITIAL_MOCK_ORDERS: OrderDto[] = [
   },
   {
     id: 'ord-102',
-    number: 102,
+    number: '102',
     client_name: 'Клиент #2',
     recipe_id: 'rec-2',
     recipe_title: 'Торт «Медовик»',
@@ -50,7 +50,7 @@ const INITIAL_MOCK_ORDERS: OrderDto[] = [
   },
   {
     id: 'ord-100',
-    number: 100,
+    number: '100',
     client_name: 'Клиент #3',
     recipe_id: 'rec-4',
     recipe_title: 'Чизкейк Нью-Йорк',
@@ -70,37 +70,47 @@ const INITIAL_MOCK_ORDERS: OrderDto[] = [
       hours_spent: 2,
       cost_deviation: -36,
       net_profit: 1560,
+      hourly_rate: 780,
     },
   },
 ];
 
 export function OrdersBoardPage() {
-  const [orders, setOrders] = useState<OrderDto[]>(INITIAL_MOCK_ORDERS);
+  const isMockMode = import.meta.env.VITE_MOCK_AUTH === 'true';
+  const [orders, setOrders] = useState<OrderDto[]>(() =>
+    isMockMode ? INITIAL_MOCK_ORDERS : []
+  );
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [planFactOrder, setPlanFactOrder] = useState<OrderDto | null>(null);
   const [orderToDelete, setOrderToDelete] = useState<OrderDto | null>(null);
 
   useEffect(() => {
-    if (import.meta.env.VITE_MOCK_AUTH === 'true') return;
+    if (isMockMode) return;
 
     ordersApi
       .getOrders()
       .then((data) => {
-        if (data.length > 0) setOrders(data);
+        setOrders(data);
       })
       .catch((err) => {
         console.error('Ошибка загрузки заказов:', err);
       });
-  }, []);
+  }, [isMockMode]);
 
   const handleCreateOrder = async (payload: CreateOrderPayload) => {
-    if (import.meta.env.VITE_MOCK_AUTH === 'true') {
+    if (isMockMode) {
       const nextNum =
-        orders.reduce((max, o) => Math.max(max, o.number), 100) + 1;
+        orders.reduce((max, order) => Math.max(max, Number(order.number) || 0), 100) + 1;
       const newOrder: OrderDto = {
         id: `ord-${Date.now()}`,
-        number: nextNum,
-        ...payload,
+        number: String(nextNum),
+        client_name: payload.customer_name,
+        recipe_id: payload.items[0]?.recipe_id ?? '',
+        recipe_title: payload.display.recipe_title,
+        weight_grams: payload.display.weight_grams,
+        planned_cost: payload.display.planned_cost,
+        planned_price: payload.total_price,
+        planned_macros: payload.display.planned_macros,
         status: 'new',
         created_at: new Date().toLocaleDateString('ru-RU'),
       };
@@ -117,7 +127,7 @@ export function OrdersBoardPage() {
       prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o))
     );
 
-    if (import.meta.env.VITE_MOCK_AUTH !== 'true') {
+    if (!isMockMode) {
       try {
         await ordersApi.updateOrderStatus(orderId, nextStatus);
       } catch (err) {
@@ -130,7 +140,7 @@ export function OrdersBoardPage() {
     orderId: string,
     payload: SavePlanFactPayload
   ) => {
-    if (import.meta.env.VITE_MOCK_AUTH === 'true') {
+    if (isMockMode) {
       setOrders((prev) =>
         prev.map((o) => {
           if (o.id !== orderId) return o;
@@ -141,6 +151,9 @@ export function OrdersBoardPage() {
               hours_spent: payload.hours_spent,
               cost_deviation: payload.actual_cost - o.planned_cost,
               net_profit: o.planned_price - payload.actual_cost,
+              hourly_rate: payload.hours_spent > 0
+                ? (o.planned_price - payload.actual_cost) / payload.hours_spent
+                : null,
             },
           };
         })
@@ -148,8 +161,13 @@ export function OrdersBoardPage() {
       return;
     }
 
-    const updated = await ordersApi.savePlanFact(orderId, payload);
-    setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+    const planFact = await ordersApi.savePlanFact(orderId, payload);
+    setOrders((prev) =>
+      prev.map((order) => order.id === orderId
+        ? { ...order, plan_fact: planFact }
+        : order
+      )
+    );
   };
 
   const handleConfirmDelete = async () => {
@@ -159,7 +177,7 @@ export function OrdersBoardPage() {
     setOrders((prev) => prev.filter((o) => o.id !== targetId));
     setOrderToDelete(null);
 
-    if (import.meta.env.VITE_MOCK_AUTH !== 'true') {
+    if (!isMockMode) {
       try {
         await ordersApi.deleteOrder(targetId);
       } catch (err) {
@@ -168,7 +186,7 @@ export function OrdersBoardPage() {
     }
   };
 
-  const newOrders = orders.filter((o) => o.status === 'new');
+  const newOrders = orders.filter((o) => o.status !== 'done');
   const doneOrders = orders.filter((o) => o.status === 'done');
   return (
     <div className="max-w-6xl mx-auto">
@@ -200,14 +218,14 @@ export function OrdersBoardPage() {
         </div>
       </div>
 
-      {/* Две колонки: Новый и Готово */}
+      {/* Две колонки: активные заказы и выполненные */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* Колонка: Новый */}
+        {/* Колонка: Активные заказы */}
         <div className="bg-[#F8FAFC] rounded-2xl border border-gray-200/80 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4 px-1">
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#F58220]" />
-              <h2 className="text-base font-bold text-[#1E293B]">Новый</h2>
+              <h2 className="text-base font-bold text-[#1E293B]">Активные</h2>
             </div>
             <span className="px-2.5 py-0.5 rounded-full bg-white border border-gray-200 text-xs font-semibold text-gray-600">
               {newOrders.length}
@@ -217,7 +235,7 @@ export function OrdersBoardPage() {
           <div className="space-y-3.5">
             {newOrders.length === 0 && (
               <div className="rounded-xl border border-dashed border-gray-200 bg-white/60 p-8 text-center text-sm text-gray-400">
-                Нет новых заказов
+                Нет активных заказов
               </div>
             )}
 

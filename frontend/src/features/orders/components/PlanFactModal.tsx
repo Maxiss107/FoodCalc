@@ -1,5 +1,6 @@
 import { useState, type SyntheticEvent } from 'react';
 import { Modal } from '../../../components/ui/Modal';
+import { ApiError } from '../../../services/api';
 import type { OrderDto, SavePlanFactPayload } from '../../../services/orderApi';
 
 interface PlanFactModalProps {
@@ -7,6 +8,11 @@ interface PlanFactModalProps {
   onClose: () => void;
   onSave: (orderId: string, payload: SavePlanFactPayload) => Promise<void>;
 }
+
+const moneyFormatter = new Intl.NumberFormat('ru-RU', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
   const [actualCost, setActualCost] = useState<string>(() =>
@@ -16,16 +22,29 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
     String(order?.plan_fact?.hours_spent ?? 1.5)
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   if (!order) return null;
 
   const numericActualCost = Number(actualCost) || 0;
   const numericHoursSpent = Number(hoursSpent) || 0;
-  const costDeviation = numericActualCost - order.planned_cost;
-  const netProfit = order.planned_price - numericActualCost;
+  // Monetary differences use integer kopecks, matching the API's two-decimal amounts.
+  const actualCostKopecks = Math.round(numericActualCost * 100);
+  const plannedCostKopecks = Math.round(order.planned_cost * 100);
+  const plannedPriceKopecks = Math.round(order.planned_price * 100);
+  const costDeviation = (actualCostKopecks - plannedCostKopecks) / 100;
+  const netProfitKopecks = plannedPriceKopecks - actualCostKopecks;
+  const netProfit = netProfitKopecks / 100;
+  // SavePlanFact converts hours to whole minutes; use the same duration in the preview.
+  const actualTimeMinutes = Math.round(numericHoursSpent * 60);
+  const hourlyRate = actualTimeMinutes > 0
+    ? Math.sign(netProfitKopecks)
+      * Math.round(Math.abs(netProfitKopecks) * 60 / actualTimeMinutes) / 100
+    : null;
 
   const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSaveError(null);
     setIsSaving(true);
     try {
       await onSave(order.id, {
@@ -33,6 +52,12 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
         hours_spent: numericHoursSpent,
       });
       onClose();
+    } catch (error) {
+      setSaveError(
+        error instanceof ApiError
+          ? error.message
+          : 'Не удалось сохранить план-факт. Проверьте данные и подключение к серверу.'
+      );
     } finally {
       setIsSaving(false);
     }
@@ -60,7 +85,7 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
             <div className="text-right">
               <div className="text-xs text-gray-400">План: цена / себест.</div>
               <div className="text-sm font-bold text-[#1E293B] mt-0.5">
-                {order.planned_price} ₽ / {order.planned_cost} ₽
+                {moneyFormatter.format(order.planned_price)} ₽ / {moneyFormatter.format(order.planned_cost)} ₽
               </div>
             </div>
           </div>
@@ -93,7 +118,7 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
             <input
               type="number"
               min={0}
-              step="any"
+              step="0.01"
               required
               disabled={isSaving}
               placeholder="0"
@@ -105,7 +130,7 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
                   return;
                 }
                 const clean = Math.max(0, Number(raw));
-                setActualCost(clean === 0 ? '' : String(clean));
+                setActualCost(String(clean));
               }}
               className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm font-semibold text-[#1E293B] placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38]"
             />
@@ -118,7 +143,7 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
             <input
               type="number"
               min={0}
-              step="0.1"
+              step="any"
               required
               disabled={isSaving}
               placeholder="0"
@@ -130,7 +155,7 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
                   return;
                 }
                 const clean = Math.max(0, Number(raw));
-                setHoursSpent(clean === 0 ? '' : String(clean));
+                setHoursSpent(String(clean));
               }}
               className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm font-semibold text-[#1E293B] placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38]"
             />
@@ -145,7 +170,7 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
                 costDeviation > 0 ? 'text-rose-600' : 'text-emerald-600'
               }`}
             >
-              {costDeviation > 0 ? `+${costDeviation}` : costDeviation} ₽
+              {costDeviation > 0 ? '+' : ''}{moneyFormatter.format(costDeviation)} ₽
             </div>
             <div className="text-[11px] text-gray-400">
               {costDeviation > 0 ? 'Перерасход бюджета' : 'В рамках или экономия'}
@@ -159,13 +184,15 @@ export function PlanFactModal({ order, onClose, onSave }: PlanFactModalProps) {
                 netProfit >= 0 ? 'text-[#EC7E27]' : 'text-rose-600'
               }`}
             >
-              {netProfit} ₽
+              {moneyFormatter.format(netProfit)} ₽
             </div>
             <div className="text-[11px] text-gray-400">
-              {numericHoursSpent > 0 ? `≈ ${Math.round(netProfit / numericHoursSpent)} ₽/час` : ''}
+              {hourlyRate !== null ? `≈ ${moneyFormatter.format(hourlyRate)} ₽/час` : ''}
             </div>
           </div>
         </div>
+
+        {saveError && <p role="alert">{saveError}</p>}
 
         <div className="flex items-center justify-end gap-3 pt-1">
           <button

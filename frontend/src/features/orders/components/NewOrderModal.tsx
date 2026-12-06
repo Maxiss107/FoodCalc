@@ -1,24 +1,21 @@
-import { useState, useMemo, type SyntheticEvent } from 'react';
+import { useEffect, useMemo, useState, type SyntheticEvent } from 'react';
 import { Modal } from '../../../components/ui/Modal';
-import type { CreateOrderPayload } from '../../../services/orderApi';
+import { ApiError } from '../../../services/api';
+import { recipesApi, type IngredientDto, type RecipeDto } from '../../../services/recipesApi';
+import { getDemoRecipes } from '../../catalog/testing/demoData';
+import type { CreateOrderPayload, MacroNutrients } from '../../../services/orderApi';
+import { calculateWeightedRecipe } from '../../../utils/recipeCalculations';
 
 interface RecipeOption {
   id: string;
   title: string;
-  costPer100g: number;
-  pricePer100g: number;
+  totalWeight: number;
+  plannedCost: number;
   caloriesPer100g: number;
   proteinsPer100g: number;
   fatsPer100g: number;
   carbsPer100g: number;
 }
-
-const MOCK_RECIPES: RecipeOption[] = [
-  { id: 'rec-1', title: 'Торт «Наполеон»', costPer100g: 45, pricePer100g: 160, caloriesPer100g: 350, proteinsPer100g: 5.4, fatsPer100g: 21.2, carbsPer100g: 34.5 },
-  { id: 'rec-2', title: 'Торт «Медовик»', costPer100g: 40, pricePer100g: 150, caloriesPer100g: 320, proteinsPer100g: 4.8, fatsPer100g: 14.5, carbsPer100g: 42.8 },
-  { id: 'rec-3', title: 'Паста с курицей в сливочном соусе', costPer100g: 42, pricePer100g: 130, caloriesPer100g: 175, proteinsPer100g: 12.6, fatsPer100g: 7.4, carbsPer100g: 14.5 },
-  { id: 'rec-4', title: 'Чизкейк Нью-Йорк', costPer100g: 48, pricePer100g: 175, caloriesPer100g: 290, proteinsPer100g: 6.2, fatsPer100g: 19.8, carbsPer100g: 22.1 },
-];
 
 interface NewOrderModalProps {
   isOpen: boolean;
@@ -26,84 +23,225 @@ interface NewOrderModalProps {
   onSubmit: (payload: CreateOrderPayload) => Promise<void>;
 }
 
+const roundMoney = (value: number) => Math.round(value * 100) / 100;
+const emptyMacros: MacroNutrients = { calories: 0, proteins: 0, fats: 0, carbs: 0 };
+
+function mapApiRecipe(recipe: RecipeDto): RecipeOption {
+  return {
+    id: recipe.id,
+    title: recipe.name,
+    totalWeight: Number(recipe.total_weight || recipe.calculated_weight || 0),
+    plannedCost: Number(recipe.planned_cost || 0),
+    caloriesPer100g: Number(recipe.calories_per_100g || 0),
+    proteinsPer100g: Number(recipe.proteins_per_100g || 0),
+    fatsPer100g: Number(recipe.fats_per_100g || 0),
+    carbsPer100g: Number(recipe.carbs_per_100g || 0),
+  };
+}
+
+function getMockRecipeOptions(): RecipeOption[] {
+  return getDemoRecipes().map((recipe) => ({
+    id: recipe.id,
+    title: recipe.name,
+    totalWeight: recipe.outputWeight,
+    plannedCost: recipe.cost,
+    caloriesPer100g: recipe.calories,
+    proteinsPer100g: recipe.proteins,
+    fatsPer100g: recipe.fats,
+    carbsPer100g: recipe.carbs,
+  }));
+}
+
 export function NewOrderModal({ isOpen, onClose, onSubmit }: NewOrderModalProps) {
+  const [recipes, setRecipes] = useState<RecipeOption[]>([]);
+  const [calculationSources, setCalculationSources] = useState<{
+    recipes: RecipeDto[];
+    ingredients: IngredientDto[];
+  } | null>(null);
+  const [selectedRecipeId, setSelectedRecipeId] = useState('');
   const [clientName, setClientName] = useState('');
-  const [selectedRecipeId, setSelectedRecipeId] = useState<string>(MOCK_RECIPES.at(0)?.id ?? 'rec-1');
-  const [weightInput, setWeightInput] = useState<string>('100');
+  const [weightInput, setWeightInput] = useState('100');
   const [customPrice, setCustomPrice] = useState<string | null>(null);
   const [weightError, setWeightError] = useState<string | null>(null);
+  const [recipesError, setRecipesError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isLoadingRecipes, setIsLoadingRecipes] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let cancelled = false;
+
+    async function loadRecipes() {
+      setIsLoadingRecipes(true);
+      setRecipesError(null);
+
+      try {
+        let options: RecipeOption[];
+        let sources: typeof calculationSources = null;
+
+        if (import.meta.env.VITE_MOCK_AUTH === 'true') {
+          options = getMockRecipeOptions();
+        } else {
+          const [apiRecipes, ingredients] = await Promise.all([
+            recipesApi.getRecipes(),
+            recipesApi.getIngredients(),
+          ]);
+          sources = { recipes: apiRecipes, ingredients };
+          options = apiRecipes
+            .filter((recipe) => !recipe.is_semi_finished)
+            .map(mapApiRecipe);
+        }
+
+        if (cancelled) return;
+
+        setCalculationSources(sources);
+        setRecipes(options);
+        setSelectedRecipeId((current) =>
+          options.some((recipe) => recipe.id === current)
+            ? current
+            : options[0]?.id ?? ''
+        );
+      } catch (error) {
+        if (cancelled) return;
+        setCalculationSources(null);
+        setRecipes([]);
+        setSelectedRecipeId('');
+        setRecipesError(
+          error instanceof ApiError
+            ? error.message
+            : 'Не удалось загрузить рецепты. Проверьте подключение к серверу.'
+        );
+      } finally {
+        if (!cancelled) setIsLoadingRecipes(false);
+      }
+    }
+
+    void loadRecipes();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
   const selectedRecipe = useMemo(
-    () => MOCK_RECIPES.find((r) => r.id === selectedRecipeId) || MOCK_RECIPES[0],
-    [selectedRecipeId]
+    () => recipes.find((recipe) => recipe.id === selectedRecipeId),
+    [recipes, selectedRecipeId]
   );
 
   const numericWeight = Number(weightInput) || 0;
-  const factor = numericWeight / 100;
+  const { plannedCost, macros: plannedMacros, error: previewError } = useMemo(() => {
+    const empty = { plannedCost: 0, macros: emptyMacros, error: null as string | null };
+    if (!selectedRecipe || !Number.isFinite(numericWeight) || numericWeight <= 0) {
+      return empty;
+    }
 
-  const plannedCost = Math.round(selectedRecipe.costPer100g * factor);
-  const defaultPrice = Math.round(selectedRecipe.pricePer100g * factor);
-  const plannedPrice = customPrice !== null ? Number(customPrice) || 0 : defaultPrice;
+    if (import.meta.env.VITE_MOCK_AUTH === 'true') {
+      const factor = selectedRecipe.totalWeight > 0
+        ? numericWeight / selectedRecipe.totalWeight
+        : 0;
+      return {
+        plannedCost: roundMoney(selectedRecipe.plannedCost * factor),
+        macros: {
+          calories: roundMoney(selectedRecipe.caloriesPer100g * numericWeight / 100),
+          proteins: roundMoney(selectedRecipe.proteinsPer100g * numericWeight / 100),
+          fats: roundMoney(selectedRecipe.fatsPer100g * numericWeight / 100),
+          carbs: roundMoney(selectedRecipe.carbsPer100g * numericWeight / 100),
+        },
+        error: null,
+      };
+    }
 
-  const plannedMacros = {
-    calories: Math.round(selectedRecipe.caloriesPer100g * factor),
-    proteins: Math.round(selectedRecipe.proteinsPer100g * factor * 10) / 10,
-    fats: Math.round(selectedRecipe.fatsPer100g * factor * 10) / 10,
-    carbs: Math.round(selectedRecipe.carbsPer100g * factor * 10) / 10,
-  };
+    try {
+      if (!calculationSources) {
+        throw new Error('Не удалось получить состав рецепта для расчёта заказа.');
+      }
+      return {
+        ...calculateWeightedRecipe(
+          selectedRecipe.id,
+          numericWeight,
+          calculationSources.recipes,
+          calculationSources.ingredients,
+        ),
+        error: null,
+      };
+    } catch (error) {
+      return {
+        ...empty,
+        error: error instanceof Error
+          ? error.message
+          : 'Не удалось рассчитать себестоимость и КБЖУ заказа.',
+      };
+    }
+  }, [selectedRecipe, numericWeight, calculationSources]);
+
+  const defaultPrice = plannedCost;
+  const totalPrice = customPrice === null ? defaultPrice : Number(customPrice) || 0;
 
   const handleRecipeChange = (recipeId: string) => {
     setSelectedRecipeId(recipeId);
-    setCustomPrice(null);
+    setSubmitError(null);
   };
 
   const handleWeightChange = (raw: string) => {
     setWeightError(null);
-    if (raw === '') {
-      setWeightInput('');
-      setCustomPrice(null);
-      return;
-    }
-    const cleanNumber = Math.max(0, Number(raw));
-    setWeightInput(cleanNumber === 0 ? '' : String(cleanNumber));
-    setCustomPrice(null);
+    setSubmitError(null);
+    setWeightInput(raw === '' ? '' : String(Math.max(0, Number(raw) || 0)));
   };
 
-  const handlePriceChange = (raw: string) => {
-    if (raw === '') {
-      setCustomPrice('');
-      return;
-    }
-    const cleanNumber = Math.max(0, Number(raw));
-    setCustomPrice(cleanNumber === 0 ? '' : String(cleanNumber));
-  };
+  const handleFormSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting || isLoadingRecipes) return;
+    setSubmitError(null);
 
-  const handleFormSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault();
     if (!clientName.trim()) return;
-
-    if (numericWeight <= 0) {
-      setWeightError('Укажите вес заказа больше 0 г');
+    if (!selectedRecipe) {
+      setSubmitError('Сначала создайте рецепт в каталоге.');
+      return;
+    }
+    if (!Number.isFinite(numericWeight) || numericWeight <= 0) {
+      setWeightError('Укажите вес заказа больше 0 г.');
+      return;
+    }
+    if (selectedRecipe.totalWeight <= 0) {
+      setSubmitError('У выбранного рецепта не указан вес выхода. Откройте рецепт и задайте его.');
+      return;
+    }
+    if (previewError) {
+      setSubmitError(previewError);
       return;
     }
 
     setIsSubmitting(true);
     try {
       await onSubmit({
-        client_name: clientName.trim(),
-        recipe_id: selectedRecipe.id,
-        recipe_title: selectedRecipe.title,
-        weight_grams: numericWeight,
-        planned_cost: plannedCost,
-        planned_price: plannedPrice,
-        planned_macros: plannedMacros,
+        customer_name: clientName.trim(),
+        total_price: roundMoney(totalPrice),
+        items: [{
+          recipe_id: selectedRecipe.id,
+          weight_grams: numericWeight,
+        }],
+        display: {
+          recipe_title: selectedRecipe.title,
+          weight_grams: numericWeight,
+          planned_cost: plannedCost,
+          planned_macros: plannedMacros,
+        },
       });
+
       setClientName('');
       setWeightInput('100');
       setCustomPrice(null);
       setWeightError(null);
+      setSubmitError(null);
       onClose();
+    } catch (error) {
+      setSubmitError(
+        error instanceof ApiError
+          ? error.message
+          : 'Не удалось создать заказ. Проверьте данные и подключение к серверу.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -121,7 +259,7 @@ export function NewOrderModal({ isOpen, onClose, onSubmit }: NewOrderModalProps)
             required
             disabled={isSubmitting}
             value={clientName}
-            onChange={(e) => setClientName(e.target.value)}
+            onChange={(event) => setClientName(event.target.value)}
             placeholder="Например: Клиент #4"
             className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm text-[#1E293B] focus:bg-white focus:outline-none focus:border-[#F28C38]"
           />
@@ -129,20 +267,32 @@ export function NewOrderModal({ isOpen, onClose, onSubmit }: NewOrderModalProps)
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Рецепт из каталога (на 100 г)
+            Рецепт из каталога
           </label>
           <select
-            disabled={isSubmitting}
+            required
+            disabled={isSubmitting || isLoadingRecipes || recipes.length === 0}
             value={selectedRecipeId}
-            onChange={(e) => handleRecipeChange(e.target.value)}
-            className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-white text-sm text-[#1E293B] focus:outline-none focus:border-[#F28C38]"
+            onChange={(event) => handleRecipeChange(event.target.value)}
+            className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-white text-sm text-[#1E293B] focus:outline-none focus:border-[#F28C38] disabled:opacity-60"
           >
-            {MOCK_RECIPES.map((rec) => (
-              <option key={rec.id} value={rec.id}>
-                {rec.title} ({rec.caloriesPer100g} ккал · Б:{rec.proteinsPer100g} Ж:{rec.fatsPer100g} У:{rec.carbsPer100g})
+            {recipes.length === 0 && (
+              <option value="">
+                {isLoadingRecipes ? 'Загружаем рецепты...' : 'Нет доступных рецептов'}
+              </option>
+            )}
+            {recipes.map((recipe) => (
+              <option key={recipe.id} value={recipe.id}>
+                {recipe.title}
               </option>
             ))}
           </select>
+          {recipesError && <p className="text-xs text-rose-600 mt-1">{recipesError}</p>}
+          {!isLoadingRecipes && !recipesError && recipes.length === 0 && (
+            <p className="text-xs text-gray-500 mt-1">
+              Сначала сохраните готовый рецепт в каталоге. Полуфабрикаты выбираются внутри конструктора рецепта.
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-4 items-start">
@@ -152,84 +302,102 @@ export function NewOrderModal({ isOpen, onClose, onSubmit }: NewOrderModalProps)
             </label>
             <input
               type="number"
-              min={1}
-              step="any"
-              placeholder="0"
-              disabled={isSubmitting}
+              min={0.01}
+              step="0.01"
+              required
+              placeholder="Например, 1000"
+              disabled={isSubmitting || isLoadingRecipes || !selectedRecipe}
               value={weightInput}
-              onChange={(e) => handleWeightChange(e.target.value)}
+              onChange={(event) => handleWeightChange(event.target.value)}
               className={`w-full h-11 px-3.5 rounded-xl border bg-[#F8FAFC] text-sm font-semibold text-[#1E293B] placeholder:text-gray-400 focus:bg-white focus:outline-none ${
                 weightError
                   ? 'border-rose-400 focus:border-rose-500'
                   : 'border-gray-200 focus:border-[#F28C38]'
               }`}
             />
-            {weightError && (
-              <p className="text-xs text-rose-600 mt-1">{weightError}</p>
-            )}
+            {weightError && <p className="text-xs text-rose-600 mt-1">{weightError}</p>}
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Плановая стоимость (₽)
+              Цена для клиента (₽)
             </label>
             <input
               type="number"
               min={0}
-              step="any"
+              step="0.01"
+              required
               placeholder="0"
-              disabled={isSubmitting}
-              value={customPrice !== null ? customPrice : defaultPrice === 0 ? '' : String(defaultPrice)}
-              onChange={(e) => handlePriceChange(e.target.value)}
+              disabled={isSubmitting || isLoadingRecipes || !selectedRecipe || !!previewError}
+              value={customPrice !== null ? customPrice : defaultPrice.toFixed(2)}
+              onChange={(event) => setCustomPrice(event.target.value)}
               className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#F8FAFC] text-sm font-semibold text-[#1E293B] placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#F28C38]"
             />
+            <p className="text-[11px] text-gray-400 mt-1">
+              По умолчанию цена равна рассчитанной себестоимости — при необходимости измените её.
+            </p>
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#FFF6EE] border border-[#F58220]/20 p-3.5 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-xs font-medium text-gray-600">
-                Снимок заказа ({numericWeight} г)
-              </div>
-              <div className="text-[11px] text-gray-400">
-                Себестоимость и КБЖУ зафиксируются за заказом
-              </div>
-            </div>
-            <div className="text-lg font-bold text-[#EC7E27]">{plannedCost} ₽</div>
+        {previewError && !isLoadingRecipes && (
+          <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-700">
+            {previewError}
           </div>
+        )}
 
-          <div className="pt-2 border-t border-[#F58220]/15 grid grid-cols-4 gap-2 text-center text-xs">
-            <div className="bg-white/80 rounded-lg py-1.5 px-1">
-              <div className="text-[10px] text-gray-400">Калории</div>
-              <div className="font-bold text-[#1E293B]">{plannedMacros.calories} ккал</div>
+        {selectedRecipe && !isLoadingRecipes && !previewError && (
+          <div className="rounded-xl bg-[#FFF6EE] border border-[#F58220]/20 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs font-medium text-gray-600">
+                  Снимок заказа ({numericWeight} г)
+                </div>
+                <div className="text-[11px] text-gray-400">
+                  Стоимость и КБЖУ фиксируются при создании заказа
+                </div>
+              </div>
+              <div className="text-lg font-bold text-[#EC7E27]">{plannedCost.toFixed(2)} ₽</div>
             </div>
-            <div className="bg-white/80 rounded-lg py-1.5 px-1">
-              <div className="text-[10px] text-gray-400">Белки</div>
-              <div className="font-bold text-[#1E293B]">{plannedMacros.proteins} г</div>
-            </div>
-            <div className="bg-white/80 rounded-lg py-1.5 px-1">
-              <div className="text-[10px] text-gray-400">Жиры</div>
-              <div className="font-bold text-[#1E293B]">{plannedMacros.fats} г</div>
-            </div>
-            <div className="bg-white/80 rounded-lg py-1.5 px-1">
-              <div className="text-[10px] text-gray-400">Углеводы</div>
-              <div className="font-bold text-[#1E293B]">{plannedMacros.carbs} г</div>
+
+            <div className="pt-2 border-t border-[#F58220]/15 grid grid-cols-4 gap-2 text-center text-xs">
+              <div className="bg-white/80 rounded-lg py-1.5 px-1">
+                <div className="text-[10px] text-gray-400">Калории</div>
+                <div className="font-bold text-[#1E293B]">{plannedMacros.calories} ккал</div>
+              </div>
+              <div className="bg-white/80 rounded-lg py-1.5 px-1">
+                <div className="text-[10px] text-gray-400">Белки</div>
+                <div className="font-bold text-[#1E293B]">{plannedMacros.proteins} г</div>
+              </div>
+              <div className="bg-white/80 rounded-lg py-1.5 px-1">
+                <div className="text-[10px] text-gray-400">Жиры</div>
+                <div className="font-bold text-[#1E293B]">{plannedMacros.fats} г</div>
+              </div>
+              <div className="bg-white/80 rounded-lg py-1.5 px-1">
+                <div className="text-[10px] text-gray-400">Углеводы</div>
+                <div className="font-bold text-[#1E293B]">{plannedMacros.carbs} г</div>
+              </div>
             </div>
           </div>
-        </div>
+        )}
+
+        {submitError && (
+          <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-700">
+            {submitError}
+          </div>
+        )}
 
         <div className="flex items-center justify-end gap-3 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="h-11 px-5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 cursor-pointer"
+            disabled={isSubmitting}
+            className="h-11 px-5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
           >
             Отмена
           </button>
           <button
             type="submit"
-            disabled={isSubmitting || numericWeight <= 0}
+            disabled={isSubmitting || isLoadingRecipes || !selectedRecipe || !Number.isFinite(numericWeight) || numericWeight <= 0 || !!previewError}
             className="h-11 px-6 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] disabled:opacity-50 text-white font-semibold text-sm shadow-sm cursor-pointer"
           >
             {isSubmitting ? 'Создаём...' : 'Создать заказ'}

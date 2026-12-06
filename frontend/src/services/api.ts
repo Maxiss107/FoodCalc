@@ -38,6 +38,46 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
 }
 
+function getErrorMessage(data: unknown, status: number): string {
+  if (data && typeof data === 'object' && 'detail' in data) {
+    const detail = data.detail;
+    if (typeof detail === 'string' && detail.trim()) return detail;
+
+    if (Array.isArray(detail)) {
+      const fieldNames: Record<string, string> = {
+        name: 'Название',
+        items: 'Состав',
+        ingredient_id: 'Ингредиент',
+        sub_recipe_id: 'Полуфабрикат',
+        recipe_id: 'Рецепт',
+        amount_grams: 'Количество',
+        weight_grams: 'Вес',
+        output_weight: 'Выход блюда',
+        safety_margin_percent: 'Запас на изменение цен',
+        customer_name: 'Имя клиента',
+        total_price: 'Цена',
+        actual_cost: 'Фактические расходы',
+        actual_time_minutes: 'Затраченное время',
+      };
+      const messages = detail.flatMap((issue: unknown) => {
+        if (typeof issue === 'string') return issue.trim() ? [issue] : [];
+        if (!issue || typeof issue !== 'object' || !('msg' in issue)
+            || typeof issue.msg !== 'string') return [];
+        const location = 'loc' in issue && Array.isArray(issue.loc)
+          ? issue.loc.flatMap((part: unknown) => {
+              if (typeof part === 'number') return [`строка ${part + 1}`];
+              if (typeof part !== 'string' || part === 'body' || part === 'payload') return [];
+              return [fieldNames[part] ?? part];
+            }).join(' / ')
+          : '';
+        return [location ? `${location}: ${issue.msg}` : issue.msg];
+      });
+      if (messages.length > 0) return [...new Set(messages)].join('\n');
+    }
+  }
+  return `Ошибка запроса (${status})`;
+}
+
 async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const token = tokenStorage.get();
   const headers: Record<string, string> = {
@@ -56,13 +96,12 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
   });
 
   const isJson = response.headers.get('content-type')?.includes('application/json');
-  const data = isJson ? await response.json() : null;
+  // DELETE may return a JSON Content-Type with no response body.
+  const hasNoContent = response.status === 204 || response.status === 205;
+  const data = isJson && !hasNoContent ? await response.json() : null;
 
   if (!response.ok) {
-    const errorMessage =
-      (data && typeof data === 'object' && 'detail' in data && String(data.detail)) ||
-      `Ошибка запроса (${response.status})`;
-    throw new ApiError(response.status, errorMessage, data);
+    throw new ApiError(response.status, getErrorMessage(data, response.status), data);
   }
 
   return data as T;

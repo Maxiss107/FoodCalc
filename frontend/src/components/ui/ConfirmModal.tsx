@@ -11,6 +11,8 @@ interface ConfirmModalProps {
   description: string;
   confirmText: string;
   cancelText?: string;
+  isPending?: boolean;
+  errorMessage?: string | null;
 }
 
 export function ConfirmModal({
@@ -22,6 +24,8 @@ export function ConfirmModal({
   description,
   confirmText,
   cancelText,
+  isPending = false,
+  errorMessage,
 }: ConfirmModalProps) {
   const isBlueBadge = variant === 'success' || variant === 'info';
 
@@ -54,7 +58,9 @@ export function ConfirmModal({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => {
+        if (!isPending) onClose();
+      }}
       maxWidth="sm"
       showCloseButton={false}
     >
@@ -78,12 +84,20 @@ export function ConfirmModal({
           {description}
         </p>
 
+        {errorMessage && (
+          <p role="alert" className="w-full mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 whitespace-pre-line">
+            {errorMessage}
+          </p>
+        )}
+
         {/* Вертикальный стек кнопок на всю ширину */}
         <div className="w-full mt-7 space-y-2.5">
           <button
             type="button"
             onClick={onConfirm}
-            className="w-full h-11 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] text-white font-semibold text-sm shadow-sm shadow-orange-500/20 transition-all cursor-pointer"
+            disabled={isPending}
+            aria-busy={isPending}
+            className="w-full h-11 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] text-white font-semibold text-sm shadow-sm shadow-orange-500/20 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
           >
             {confirmText}
           </button>
@@ -92,7 +106,8 @@ export function ConfirmModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-full h-11 rounded-xl bg-[#EEF4FA] hover:bg-[#e2ecf6] text-[#5C7089] font-semibold text-sm transition-colors cursor-pointer"
+              disabled={isPending}
+              className="w-full h-11 rounded-xl bg-[#EEF4FA] hover:bg-[#e2ecf6] text-[#5C7089] font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
               {cancelText}
             </button>

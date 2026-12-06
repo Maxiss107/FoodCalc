@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, PackageOpen, Trash2, Clock } from 'lucide-react';
 
 import CatalogTabs, { type CatalogTab } from '../components/CatalogTabs';
@@ -12,6 +12,8 @@ import {
   type DemoRecipe,
 } from '../testing/demoData';
 import { recipesApi } from '../../../services/recipesApi';
+import { ApiError } from '../../../services/api';
+import { calculatePortion } from '../../../utils/recipeCalculations';
 import { Modal } from '../../../components/ui/Modal';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal';
 
@@ -42,26 +44,56 @@ const recipeCategories = [
   'Перекусы',
 ];
 
+const moneyFormatter = new Intl.NumberFormat('ru-RU', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export default function CatalogPage({
-  ingredients: initialIngredients = demoIngredients,
+  ingredients: initialIngredients,
   onAddIngredient,
   onEditIngredient,
   onDeleteIngredient,
 }: CatalogPageProps) {
   const navigate = useNavigate();
-  const [items, setItems] = useState<Ingredient[]>(initialIngredients);
-  const [recipes, setRecipes] = useState<DemoRecipe[]>(() => getDemoRecipes());
-  const [activeTab, setActiveTab] = useState<CatalogTab>('ingredients');
+  const isMockMode = import.meta.env.VITE_MOCK_AUTH === 'true';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab: CatalogTab = searchParams.get('tab') === 'recipes' ? 'recipes' : 'ingredients';
+  const [items, setItems] = useState<Ingredient[]>(() =>
+    initialIngredients ?? (isMockMode ? demoIngredients : [])
+  );
+  const [recipes, setRecipes] = useState<DemoRecipe[]>(() => isMockMode ? getDemoRecipes() : []);
+  const [isLoadingIngredients, setIsLoadingIngredients] = useState(!isMockMode);
+  const [isLoadingRecipes, setIsLoadingRecipes] = useState(!isMockMode);
+  const [ingredientsError, setIngredientsError] = useState<string | null>(null);
+  const [recipesError, setRecipesError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const cancelCatalogLoadRef = useRef<(() => void) | null>(null);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
+  const [filterTab, setFilterTab] = useState(activeTab);
 
   const [selectedIngredient, setSelectedIngredient] = useState<Ingredient | null>(null);
   const [ingredientToDelete, setIngredientToDelete] = useState<Ingredient | null>(null);
+  const [isDeletingIngredient, setIsDeletingIngredient] = useState(false);
+  const [ingredientDeleteError, setIngredientDeleteError] = useState<string | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<DemoRecipe | null>(null);
   const [recipeToDelete, setRecipeToDelete] = useState<DemoRecipe | null>(null);
+  const [isDeletingRecipe, setIsDeletingRecipe] = useState(false);
+  const [recipeDeleteError, setRecipeDeleteError] = useState<string | null>(null);
+  const recipeDeleteInFlightRef = useRef(false);
 
   const [isIngredientModalOpen, setIsIngredientModalOpen] = useState(false);
   const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null);
+
+  // Query-only navigation keeps this page mounted. Reset filters before rendering
+  // the other tab, including Sidebar links and browser Back/Forward navigation.
+  if (filterTab !== activeTab) {
+    setFilterTab(activeTab);
+    setSearch('');
+    setCategory('');
+  }
+
   const editingInitialValues: IngredientFormValues | undefined = editingIngredient
     ? {
         name: editingIngredient.name,
@@ -78,71 +110,98 @@ export default function CatalogPage({
     : undefined;
 
   useEffect(() => {
-    if (import.meta.env.VITE_MOCK_AUTH === 'true') return;
+    if (isMockMode) return;
+    let cancelled = false;
+    const cancelLoad = () => { cancelled = true; };
+    cancelCatalogLoadRef.current = cancelLoad;
 
     recipesApi
       .getIngredients()
       .then((data) => {
-        setItems(
-          data.map((item) => ({
-            id: item.id,
-            apiId: item.id,
-            name: item.name,
-            category: 'Общее',
-            unit: 'г',
-            pricePerUnit:
-              item.package_weight > 0
-                ? Math.round((item.purchase_price / item.package_weight) * 1000)
-                : item.purchase_price,
-            purchasePrice: item.purchase_price,
-            packageWeight: item.package_weight,
-            stockAmount: item.stock_amount ?? 0,
-            caloriesPer100g: item.calories ?? 0,
-            proteinsPer100g: item.proteins ?? 0,
-            fatsPer100g: item.fats ?? 0,
-            carbsPer100g: item.carbs ?? 0,
-          }))
+        if (cancelled) return;
+        const updatedItems: Ingredient[] = data.map((item) => ({
+          id: item.id,
+          apiId: item.id,
+          name: item.name,
+          category: 'Общее',
+          unit: 'г',
+          pricePerUnit:
+            Number(item.package_weight) > 0
+              ? calculatePortion(item.purchase_price, 1000, item.package_weight)
+              : Number(item.purchase_price),
+          purchasePrice: Number(item.purchase_price),
+          packageWeight: Number(item.package_weight),
+          stockAmount: Number(item.stock_amount ?? 0),
+          caloriesPer100g: Number(item.calories ?? 0),
+          proteinsPer100g: Number(item.proteins ?? 0),
+          fatsPer100g: Number(item.fats ?? 0),
+          carbsPer100g: Number(item.carbs ?? 0),
+        }));
+        setItems(updatedItems);
+        setSelectedIngredient((current) => current
+          ? updatedItems.find((item) => item.id === current.id) ?? null
+          : null
         );
       })
-      .catch((err) => console.error('Ошибка загрузки ингредиентов:', err));
+      .catch((error: unknown) => {
+        if (!cancelled) setIngredientsError(
+          error instanceof Error ? error.message : 'Не удалось загрузить ингредиенты.'
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingIngredients(false);
+      });
 
     recipesApi
       .getRecipes()
       .then((data) => {
+        if (cancelled) return;
         const tones = ['peach', 'blue', 'green'];
-        setRecipes(
-          data.map((rec, idx) => ({
-            id: String(rec.id),
-            name: rec.name,
-            category: 'Общее',
-            minutes: 30,
-            outputWeight: Number(rec.total_weight ?? rec.calculated_weight ?? 0),
-            cost: Math.round(Number(rec.planned_cost ?? 0)),
-            calories: Math.round(rec.calories_per_100g ?? 0),
-            proteins: rec.proteins_per_100g ?? 0,
-            fats: rec.fats_per_100g ?? 0,
-            carbs: rec.carbs_per_100g ?? 0,
-            tone: tones[idx % tones.length],
-            ingredients: (rec.items ?? []).map((item) => {
-              const amount = Number(item.amount_grams);
-              const per100g = (value: number) => amount > 0 ? (Number(value) * 100) / amount : 0;
-              return {
-                ingredientId: item.ingredient_id ?? `recipe:${item.sub_recipe_id ?? item.id}`,
-                isSubRecipe: Boolean(item.sub_recipe_id),
-                name: item.ingredient_name ?? item.sub_recipe_name ?? 'Компонент без названия',
-                amount,
-                unit: 'г' as const,
-                caloriesPer100g: per100g(item.calories),
-                proteinsPer100g: per100g(item.proteins),
-                fatsPer100g: per100g(item.fats),
-                carbsPer100g: per100g(item.carbs),
-              };
-            }),
-          }))
+        const updatedRecipes: DemoRecipe[] = data.map((rec, idx) => ({
+          id: String(rec.id),
+          name: rec.name,
+          category: 'Общее',
+          minutes: 30,
+          outputWeight: Number(rec.total_weight ?? rec.calculated_weight ?? 0),
+          cost: Number(rec.planned_cost ?? 0),
+          calories: Math.round(rec.calories_per_100g ?? 0),
+          proteins: Number(rec.proteins_per_100g ?? 0),
+          fats: Number(rec.fats_per_100g ?? 0),
+          carbs: Number(rec.carbs_per_100g ?? 0),
+          tone: tones[idx % tones.length],
+          ingredients: (rec.items ?? []).map((item) => {
+            const amount = Number(item.amount_grams);
+            const per100g = (value: number) => amount > 0 ? (Number(value) * 100) / amount : 0;
+            return {
+              ingredientId: item.ingredient_id ?? `recipe:${item.sub_recipe_id ?? item.id}`,
+              isSubRecipe: Boolean(item.sub_recipe_id),
+              name: item.ingredient_name ?? item.sub_recipe_name ?? 'Компонент без названия',
+              amount,
+              unit: 'г' as const,
+              caloriesPer100g: per100g(item.calories),
+              proteinsPer100g: per100g(item.proteins),
+              fatsPer100g: per100g(item.fats),
+              carbsPer100g: per100g(item.carbs),
+            };
+          }),
+        }));
+        setRecipes(updatedRecipes);
+        setSelectedRecipe((current) => current
+          ? updatedRecipes.find((recipe) => recipe.id === current.id) ?? null
+          : null
         );
       })
-      .catch((err) => console.error('Ошибка загрузки рецептов:', err));
-  }, []);
+      .catch((error: unknown) => {
+        if (!cancelled) setRecipesError(
+          error instanceof Error ? error.message : 'Не удалось загрузить рецепты.'
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingRecipes(false);
+      });
+
+    return cancelLoad;
+  }, [isMockMode, reloadKey]);
 
   const normalizedSearch = search.trim().toLocaleLowerCase('ru-RU');
 
@@ -174,16 +233,32 @@ export default function CatalogPage({
     [recipes, normalizedSearch, category]
   );
 
-  const isMockMode = import.meta.env.VITE_MOCK_AUTH === 'true';
   const categories = isMockMode
     ? activeTab === 'ingredients' ? ingredientCategories : recipeCategories
     : [];
 
   const handleTabChange = (tab: CatalogTab) => {
-    setActiveTab(tab);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set('tab', tab);
+      return next;
+    });
     setSearch('');
     setCategory('');
   };
+
+  const handleRetryLoad = () => {
+    // Устаревший ответ не должен вернуть прежнее состояние каталога.
+    cancelCatalogLoadRef.current?.();
+    setIngredientsError(null);
+    setRecipesError(null);
+    setIsLoadingIngredients(true);
+    setIsLoadingRecipes(true);
+    setReloadKey((current) => current + 1);
+  };
+
+  const isLoading = activeTab === 'ingredients' ? isLoadingIngredients : isLoadingRecipes;
+  const loadError = activeTab === 'ingredients' ? ingredientsError : recipesError;
 
   const handleAddClick = () => {
     setEditingIngredient(null);
@@ -225,47 +300,92 @@ export default function CatalogPage({
   );
 };
 
+  const handleRequestDeleteIngredient = (item: Ingredient) => {
+    setIngredientDeleteError(null);
+    setIngredientToDelete(item);
+  };
+
   const handleConfirmDeleteIngredient = async () => {
-  if (!ingredientToDelete) return;
+    if (!ingredientToDelete || isDeletingIngredient) return;
+    const target = ingredientToDelete;
 
-  const target = ingredientToDelete;
-
-  if (import.meta.env.VITE_MOCK_AUTH !== 'true' && target.apiId) {
-    try {
-      await recipesApi.deleteIngredient(target.apiId);
-    } catch (err) {
-      console.error('Ошибка удаления ингредиента:', err);
+    if (!isMockMode && !target.apiId) {
+      setIngredientDeleteError('Не удалось определить ID ингредиента. Обновите каталог и попробуйте снова.');
       return;
     }
-  }
 
-  setItems((prev) => prev.filter((item) => item.id !== target.id));
-  onDeleteIngredient?.(target);
+    setIsDeletingIngredient(true);
+    setIngredientDeleteError(null);
+    try {
+      if (!isMockMode && target.apiId) {
+        await recipesApi.deleteIngredient(target.apiId);
+      }
+    } catch (err) {
+      setIngredientDeleteError(
+        err instanceof ApiError
+          ? err.status === 404
+            ? `${err.message} Обновите каталог и попробуйте снова.`
+            : err.message
+          : 'Не удалось связаться с сервером. Попробуйте ещё раз.'
+      );
+      return;
+    } finally {
+      setIsDeletingIngredient(false);
+    }
 
-  if (selectedIngredient?.id === target.id) {
-    setSelectedIngredient(null);
-  }
+    setItems((prev) => prev.filter((item) => item.id !== target.id));
+    setSelectedIngredient((current) => current?.id === target.id ? null : current);
+    setIngredientToDelete(null);
 
-  setIngredientToDelete(null);
-};
+    // The backend also removes this ingredient from recipe compositions.
+    if (!isMockMode) handleRetryLoad();
+    onDeleteIngredient?.(target);
+  };
 
-  const handleConfirmDeleteRecipe = () => {
-    if (!recipeToDelete) return;
+  const handleRequestDeleteRecipe = (recipe: DemoRecipe) => {
+    if (recipeDeleteInFlightRef.current || isDeletingRecipe) return;
+    setRecipeDeleteError(null);
+    setSelectedRecipe(null);
+    setRecipeToDelete(recipe);
+  };
+
+  const handleCloseDeleteRecipe = () => {
+    if (recipeDeleteInFlightRef.current || isDeletingRecipe) return;
+    setRecipeToDelete(null);
+    setRecipeDeleteError(null);
+  };
+
+  const handleConfirmDeleteRecipe = async () => {
+    if (!recipeToDelete || recipeDeleteInFlightRef.current || isDeletingRecipe) return;
     const target = recipeToDelete;
 
-    setRecipes((prev) => prev.filter((r) => r.id !== target.id));
-    if (import.meta.env.VITE_MOCK_AUTH === 'true') {
-      removeDemoRecipe(target.id);
-    } else {
-      recipesApi
-        .deleteRecipe(target.id)
-        .catch((err) => console.error('Ошибка удаления рецепта:', err));
-    }
+    recipeDeleteInFlightRef.current = true;
+    setIsDeletingRecipe(true);
+    setRecipeDeleteError(null);
 
-    if (selectedRecipe?.id === target.id) {
-      setSelectedRecipe(null);
+    try {
+      if (isMockMode) {
+        removeDemoRecipe(target.id);
+      } else {
+        await recipesApi.deleteRecipe(target.id);
+      }
+
+      setRecipes((current) => current.filter((recipe) => recipe.id !== target.id));
+      setSelectedRecipe((current) => current?.id === target.id ? null : current);
+      setRecipeToDelete(null);
+      if (!isMockMode) handleRetryLoad();
+    } catch (error) {
+      setRecipeDeleteError(
+        error instanceof ApiError
+          ? error.status === 404
+            ? `${error.message} Обновите каталог и попробуйте снова.`
+            : error.message
+          : 'Не удалось связаться с сервером. Попробуйте ещё раз.'
+      );
+    } finally {
+      recipeDeleteInFlightRef.current = false;
+      setIsDeletingRecipe(false);
     }
-    setRecipeToDelete(null);
   };
 
   const handleSaveIngredient = async (values: IngredientFormValues) => {
@@ -280,8 +400,8 @@ export default function CatalogPage({
     carbs: values.carbsPer100g,
   };
 
-  const pricePerUnit = Math.round(
-    (values.purchasePrice / values.packageWeight) * 1000
+  const pricePerUnit = calculatePortion(
+    values.purchasePrice, 1000, values.packageWeight
   );
 
   if (editingIngredient) {
@@ -342,6 +462,8 @@ export default function CatalogPage({
     setItems((prev) => [...prev, newIngredient]);
     onAddIngredient?.();
   }
+  // Рецепты и полуфабрикаты пересчитываются сервером по актуальной цене ингредиента.
+  if (!isMockMode) handleRetryLoad();
 };
   return (
     <main className="max-w-6xl mx-auto flex flex-col h-[calc(100vh-110px)]">
@@ -451,22 +573,38 @@ export default function CatalogPage({
 
       {/* Локальная прокручиваемая область для карточек (ползунок только здесь) */}
       <div className="flex-1 overflow-y-auto pr-1.5 pb-4">
-        {activeTab === 'ingredients' ? (
+        {isLoading ? (
+          <p role="status" className="py-8 text-center text-sm text-gray-500">
+            {activeTab === 'ingredients' ? 'Загружаем ингредиенты...' : 'Загружаем рецепты...'}
+          </p>
+        ) : loadError ? (
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            <p className="font-semibold">
+              {activeTab === 'ingredients' ? 'Не удалось загрузить ингредиенты' : 'Не удалось загрузить рецепты'}
+            </p>
+            <p className="mt-1 whitespace-pre-line">{loadError}</p>
+            <button type="button" onClick={handleRetryLoad} className="mt-3 underline cursor-pointer">
+              Повторить загрузку
+            </button>
+          </div>
+        ) : activeTab === 'ingredients' ? (
           <IngredientList
             ingredients={filteredIngredients}
             onSelect={(item) => setSelectedIngredient(item)}
             onEdit={handleEditClick}
-            onDelete={(item) => setIngredientToDelete(item)}
+            onDelete={handleRequestDeleteIngredient}
             onStockChange={handleStockChange}
           />
         ) : filteredRecipes.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-10 flex flex-col items-center justify-center text-center text-gray-500 gap-2">
             <PackageOpen size={28} className="text-gray-400" />
             <strong className="text-sm font-semibold text-[#1E293B]">
-              Рецепты не найдены
+              {recipes.length === 0 ? 'В каталоге пока нет рецептов' : 'Рецепты не найдены'}
             </strong>
             <span className="text-xs text-gray-400">
-              Попробуйте изменить поисковый запрос или выбранную категорию.
+              {recipes.length === 0
+                ? 'Нажмите «Создать рецепт», чтобы добавить первый.'
+                : 'Попробуйте изменить поисковый запрос или выбранную категорию.'}
             </span>
           </div>
         ) : (
@@ -481,7 +619,7 @@ export default function CatalogPage({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setRecipeToDelete(recipe);
+                    handleRequestDeleteRecipe(recipe);
                   }}
                   title="Удалить рецепт"
                   aria-label="Удалить рецепт"
@@ -596,7 +734,7 @@ export default function CatalogPage({
                 onClick={() => {
                   const target = selectedIngredient;
                   setSelectedIngredient(null);
-                  setIngredientToDelete(target);
+                  handleRequestDeleteIngredient(target);
                 }}
                 className="h-10 px-4 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
               >
@@ -636,7 +774,7 @@ export default function CatalogPage({
               <div className="rounded-xl bg-[#FFF6EE] border border-[#F58220]/20 p-3.5">
                 <div className="text-xs text-gray-500">Себестоимость блюда</div>
                 <div className="text-2xl font-bold text-[#EC7E27] mt-0.5">
-                  {selectedRecipe.cost} ₽
+                  {moneyFormatter.format(selectedRecipe.cost)} ₽
                 </div>
               </div>
 
@@ -690,11 +828,7 @@ export default function CatalogPage({
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
               <button
                 type="button"
-                onClick={() => {
-                  const target = selectedRecipe;
-                  setSelectedRecipe(null);
-                  setRecipeToDelete(target);
-                }}
+                onClick={() => handleRequestDeleteRecipe(selectedRecipe)}
                 className="h-10 px-4 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
               >
                 Удалить
@@ -718,23 +852,30 @@ export default function CatalogPage({
       {/* Модалка подтверждения удаления ингредиента */}
       <ConfirmModal
         isOpen={Boolean(ingredientToDelete)}
-        onClose={() => setIngredientToDelete(null)}
+        onClose={() => {
+          setIngredientToDelete(null);
+          setIngredientDeleteError(null);
+        }}
         onConfirm={handleConfirmDeleteIngredient}
         variant="danger"
         title="Удалить ингредиент?"
         description={
           ingredientToDelete
-            ? `Продукт «${ingredientToDelete.name}» будет удалён из вашего каталога.`
+            ? `Продукт «${ingredientToDelete.name}» будет удалён из вашего каталога.${
+                isMockMode ? '' : ' Если он используется в рецептах, он также будет удалён из их состава.'
+              }`
             : ''
         }
-        confirmText="Удалить"
+        confirmText={isDeletingIngredient ? 'Удаляем…' : 'Удалить'}
         cancelText="Отмена"
+        isPending={isDeletingIngredient}
+        errorMessage={ingredientDeleteError}
       />
 
       {/* Модалка подтверждения удаления рецепта */}
       <ConfirmModal
         isOpen={Boolean(recipeToDelete)}
-        onClose={() => setRecipeToDelete(null)}
+        onClose={handleCloseDeleteRecipe}
         onConfirm={handleConfirmDeleteRecipe}
         variant="danger"
         title="Удалить рецепт?"
@@ -743,8 +884,10 @@ export default function CatalogPage({
             ? `Рецепт «${recipeToDelete.name}» будет удалён из вашего каталога.`
             : ''
         }
-        confirmText="Удалить"
+        confirmText={isDeletingRecipe ? 'Удаляем…' : 'Удалить'}
         cancelText="Отмена"
+        isPending={isDeletingRecipe}
+        errorMessage={recipeDeleteError}
       />
 
       {/* Модалка добавления/редактирования ингредиента */}

@@ -1,18 +1,19 @@
 import { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { authApi } from '../../services/authApi';
 
 interface NavItem {
+  section: 'recipes' | 'ingredients' | 'purchases' | 'orders';
   to: string;
   label: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/recipes', label: 'Рецепты' },
-  { to: '/ingredients', label: 'Ингредиенты' },
-  { to: '/purchases', label: 'Закупки' },
-  { to: '/orders', label: 'Заказы' },
+  { section: 'recipes', to: '/catalog?tab=recipes', label: 'Рецепты' },
+  { section: 'ingredients', to: '/catalog?tab=ingredients', label: 'Ингредиенты' },
+  { section: 'purchases', to: '/purchases', label: 'Закупки' },
+  { section: 'orders', to: '/orders', label: 'Заказы' },
 ];
 
 interface SidebarProps {
@@ -46,6 +47,11 @@ function FoodCalcLogo({ className = 'w-9 h-9' }: { className?: string }) {
 
 export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+  const activeSection = normalizedPath === '/catalog'
+    ? new URLSearchParams(search).get('tab') === 'recipes' ? 'recipes' : 'ingredients'
+    : normalizedPath.split('/')[1];
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
   const handleConfirmLogout = () => {
@@ -94,20 +100,21 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         {/* Навигация по 4 разделам */}
         <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
           {NAV_ITEMS.map((item) => (
-            <NavLink
+            <Link
               key={item.to}
               to={item.to}
               onClick={onClose}
-              className={({ isActive }) =>
+              aria-current={activeSection === item.section ? 'page' : undefined}
+              className={
                 `flex items-center gap-3 px-4 py-3 rounded-xl text-[15px] font-medium transition-colors ${
-                  isActive
+                  activeSection === item.section
                     ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold'
                     : 'text-[var(--text-muted)] hover:bg-gray-100 hover:text-[var(--text-main)]'
                 }`
               }
             >
               <span>{item.label}</span>
-            </NavLink>
+            </Link>
           ))}
         </nav>
 
