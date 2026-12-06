@@ -1,0 +1,3858 @@
+[
+  {
+    "name": "Чизкейк с фетой и рикоттой",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 165°C. Протрите фету и рикотту через сито. В большой миске взбейте сыры с мёдом до однородной массы. Добавляйте яйца по одному, хорошо взбивая после каждого.\n2. Вылейте массу в подготовленную основу. Сверху полейте оставшимся мёдом и посыпьте корицей. Выпекайте около 55 минут до схватывания. Остудите до комнатной температуры, затем уберите в холодильник.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Сыр фета",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Сыр рикотта",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Сыр швейцарский",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Мёд",
+        "amount_grams": "212.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "275.00"
+      },
+      {
+        "ingredient_name": "Корица молотая",
+        "amount_grams": "3.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/ZKPXF6N4/greek-cheesecake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Шоколадный торт",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 180°C и смажьте круглую форму диаметром 23 см.\n2. Смешайте в миске муку, какао-порошок, разрыхлитель, соль, сахар и ванильный экстракт.\n3. Добавьте молоко, растительное масло и яйца.\n4. Перемешайте всё до однородности вручную или миксером на низкой скорости. Если тесто получится слишком жидким, добавьте немного муки.\n5. Перелейте тесто в форму и выпекайте при 180°C около 35–45 минут, пока деревянная шпажка в центре не будет выходить сухой.\n6. Остудите и покройте шоколадной глазурью.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "160.00"
+      },
+      {
+        "ingredient_name": "Какао-порошок",
+        "amount_grams": "20.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "8.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "110.40"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/DWX2S7WD/chocolate-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Морковный торт с изюмом и пряностями",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 165°C.\n2. В большой миске поочерёдно соедините все ингредиенты (кроме крема), тщательно перемешивая после каждого добавления.\n3. Выложите тесто в две круглые формы диаметром 23 см (или одну прямоугольную 23×33 см), слегка смазанные маслом и присыпанные мукой.\n4. Выпекайте 35–40 минут до сухой зубочистки.\n5. Дайте коржам остыть в формах 10 минут, затем аккуратно переверните на решётку и полностью остудите.\n6. Смажьте остывшие коржи йогуртовым или сливочным кремом.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "210.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "300.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Корица молотая",
+        "amount_grams": "4.50"
+      },
+      {
+        "ingredient_name": "Гвоздика молотая",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Мускатный орех",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "390.00"
+      },
+      {
+        "ingredient_name": "Морковь",
+        "amount_grams": "330.00"
+      },
+      {
+        "ingredient_name": "Изюм",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Йогурт натуральный",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "30.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/CYPYBFLV/heavy-carrot-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Яблочный пирог-шарлотка",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 180°C.\n2. Смажьте маслом и присыпьте мукой разъёмную форму.\n3. Поместите яйца, сахар, муку, соль, соду и корицу в чашу миксера и взбейте до светлой пышной массы.\n4. Очистите яблоки от кожуры и сердцевины, разрежьте на четвертинки и нарежьте тонкими ломтиками. При желании сбрызните лимонным соком.\n5. Аккуратно вмешайте яблоки в тесто и переложите в форму.\n6. Выпекайте 45–60 минут до упругости. Подавайте со взбитыми сливками.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "165.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "130.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Сода пищевая",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Корица молотая",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "20.00"
+      },
+      {
+        "ingredient_name": "Яблоко",
+        "amount_grams": "400.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/ZPVD4ZWB/russian-apple-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Банановый кекс",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 180°C. Растворите соду в 2 ст. л. молока и отставьте.\n2. Взбейте сливочное масло с сахаром в миске.\n3. Добавьте яйцо и молоко с содой.\n4. Вмешайте банановое пюре, затем добавьте сухие ингредиенты и ванильную эссенцию.\n5. Перелейте тесто в смазанную квадратную форму (20 см) или форму для кекса.\n6. Выпекайте при 180°C 25–30 минут до сухой зубочистки. При необходимости накройте фольгой в середине выпечки, чтобы верх не подгорел.\n7. По желанию покройте любимой глазурью.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "195.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Сода пищевая",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "4.00"
+      },
+      {
+        "ingredient_name": "Банан",
+        "amount_grams": "360.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "0.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/VF4ZM3N4/banana-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Десерт Павлова с клубникой",
+    "category": "cakes",
+    "instructions": "1. Взбейте белки с винным камнем до пены. Постепенно введите 200 г сахара и взбивайте около 8 минут до устойчивых пиков. Аккуратно вмешайте кукурузный крахмал и белый уксус.\n2. Начертите на пергаменте круг диаметром 25 см и выложите меренгу в его границах.\n3. Выпекайте при 150°C 30–40 минут, затем полностью остудите.\n4. Взбейте сливки до мягких пиков и вмешайте 2 ст. л. сахара.\n5. Очистите клубнику и разрежьте ягоды на четвертинки.\n6. Выложите взбитые сливки на меренгу, сверху разложите свежую клубнику и украсьте цедрой лимона.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "140.00"
+      },
+      {
+        "ingredient_name": "Винный камень",
+        "amount_grams": "3.50"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "230.00"
+      },
+      {
+        "ingredient_name": "Крахмал кукурузный",
+        "amount_grams": "4.00"
+      },
+      {
+        "ingredient_name": "Уксус столовый 9%",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Сливки 33%",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Клубника",
+        "amount_grams": "300.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "10.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/BZ5YS25L/strawberry-pavlova",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Миндальный торт",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 180°C. Застелите дно разъёмной формы диаметром 24 см бумагой для выпечки.\n2. Измельчите миндаль в кухонном комбайне в мелкую крошку, стараясь не перебить его в пасту.\n3. Отделите белки от желтков и взбейте белки до устойчивых пиков.\n4. В другой миске смешайте миндаль, желтки, сахар и мёд, натрите боб тонка (или добавьте ваниль с кардамоном) и тщательно перемешайте. Введите треть белков, затем аккуратно вмешайте оставшиеся.\n5. Перелейте тесто в форму и выпекайте 25–30 минут. Полностью остудите и перед подачей посыпьте сахарной пудрой.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Миндаль",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Мёд",
+        "amount_grams": "7.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Кардамон молотый",
+        "amount_grams": "1.00"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "15.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/5ZLYGSKN/arab-almond-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Апельсиновый кекс",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 180°C. Смажьте и присыпьте мукой форму для кекса.\n2. Просейте муку, разрыхлитель и соль в большую миску.\n3. Взбейте яйца, цедру и сахар до пышности, затем влейте растительное масло и перемешайте.\n4. Всыпьте просеянную муку и аккуратно соедините.\n5. В конце влейте сок и быстро перемешайте до однородности.\n6. Выложите тесто в форму и выпекайте 40–50 минут до сухой шпажки. Остудите в форме 10 минут, затем переложите на решётку.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "260.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "2.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "0.50"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "147.20"
+      },
+      {
+        "ingredient_name": "Апельсин",
+        "amount_grams": "45.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "165.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "30.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/2WCKYYXJ/oil-pound-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сливовый пирог",
+    "category": "cakes",
+    "instructions": "1. Смешайте муку и 50 г сахара, порубите с холодным сливочным маслом в крошку. Добавьте 1 яйцо и перемешайте вилкой.\n2. Распределите тесто по форме диаметром 23 см, посыпьте рублеными грецкими орехами и выложите половинки слив.\n3. Взбейте оставшиеся 2 яйца со сметаной и 1 ст. л. сахара, залейте сливы.\n4. Выпекайте при 180°C 1 час 15 минут, затем подрумяньте при 190°C ещё 10 минут.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "230.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "65.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "165.00"
+      },
+      {
+        "ingredient_name": "Грецкий орех",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Слива",
+        "amount_grams": "360.00"
+      },
+      {
+        "ingredient_name": "Сметана 15%",
+        "amount_grams": "60.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/LXVZGLQ5/plum-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Кекс с малиновым джемом",
+    "category": "cakes",
+    "instructions": "1. Подготовьте прямоугольную форму размером 15×30 см: смажьте маслом и присыпьте мукой или застелите пергаментом.\n2. Разогрейте духовку до 165°C.\n3. Взбейте яйца, сахар и сливочное масло до кремообразной массы.\n4. Переложите массу в большую миску, аккуратно вмешайте муку и малиновый джем, затем добавьте разрыхлитель и снова осторожно перемешайте.\n5. Выложите тесто в форму и выпекайте 25–30 минут до сухой шпажки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "165.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "300.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "390.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "12.00"
+      },
+      {
+        "ingredient_name": "Джем ягодный",
+        "amount_grams": "310.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/2WFVQRQB/raspberry-jam-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Апельсиновый кекс с финиками и орехами",
+    "category": "cakes",
+    "instructions": "1. Взбейте масло с 400 г сахара до пышности, добавьте взбитые яйца.\n2. Вмешайте соду, орехи, нарезанные финики и апельсиновую цедру, затем попеременно добавляйте муку и молоко.\n3. Выпекайте в форме с отверстием посередине при 150°C около 1,5 часов до сухой зубочистки.\n4. Пока кекс печётся, смешайте ингредиенты для пропитки (сахар, апельсиновый сок и цедру) и периодически помешивайте.\n5. Сразу после выпечки наколите горячий кекс шпажкой и полейте половиной пропитки; когда она впитается, вылейте остаток.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "800.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "520.00"
+      },
+      {
+        "ingredient_name": "Сода пищевая",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "360.00"
+      },
+      {
+        "ingredient_name": "Апельсин",
+        "amount_grams": "300.00"
+      },
+      {
+        "ingredient_name": "Грецкий орех",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Финики",
+        "amount_grams": "455.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/2M6CVXLX/orange-peel-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сливочный кекс",
+    "category": "cakes",
+    "instructions": "1. Хорошо взбейте сливочное масло с сахаром, добавляя яйца по одному. Вмешайте остальные ингредиенты.\n2. Переложите тесто в хорошо смазанную маслом форму для кекса и выпекайте при 165°C около 1 часа. Остудите в форме 15 минут, затем переложите на решётку.\n3. По желанию полейте глазурью из мягкого масла, ванили, сахарной пудры и небольшого количества молока.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "450.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "275.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "260.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/PFVV8RJ6/butter-bundt-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сливочный кекс с голубикой",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 180°C. Смажьте круглую форму с центральным отверстием диаметром 23 см.\n2. Соедините в чаше миксера муку, оба вида сахара, разрыхлитель, лимонную цедру и специи, перемешайте на низкой скорости. Добавьте яйца, затем влейте сливки и взбивайте на высокой скорости около 2 минут до воздушности. Лопаткой аккуратно вмешайте голубику.\n3. Переложите тесто в форму и выпекайте 50–55 минут до сухой зубочистки. Остудите в форме 5 минут, затем выложите на решётку.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "260.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Сахар тростниковый",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "8.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Кардамон молотый",
+        "amount_grams": "0.62"
+      },
+      {
+        "ingredient_name": "Мускатный орех",
+        "amount_grams": "0.62"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "165.00"
+      },
+      {
+        "ingredient_name": "Сливки 33%",
+        "amount_grams": "360.00"
+      },
+      {
+        "ingredient_name": "Голубика",
+        "amount_grams": "225.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/8NWF3BYB/blueberry-cream-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Персиковый кекс",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 180°C.\n2. Взбейте сливочное масло с сахаром.\n3. Вбейте яйца, влейте молоко и ваниль.\n4. Постепенно введите сухие ингредиенты (муку и разрыхлитель).\n5. Лопаткой аккуратно вмешайте кусочки персиков.\n6. Выложите тесто в смазанную прямоугольную форму и выпекайте 1 час до сухой зубочистки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "230.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "4.00"
+      },
+      {
+        "ingredient_name": "Персик",
+        "amount_grams": "300.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/FMZVYMX8/peach-pound-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Шоколадный брауни",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 180°C.\n2. Не используйте миксер — тесто должно оставаться плотным, без лишнего воздуха.\n3. Перемешайте растопленное масло, сахар и яйца. Добавьте муку, какао, ванильный сахар, разрыхлитель и соль, перемешайте.\n4. Смажьте разъёмную форму маслом и присыпьте кокосовой стружкой или сухарями.\n5. Выпекайте около 20 минут, чтобы края схватились, корочка стала хрустящей, а середина осталась влажной и тягучей.\n6. Остудите и подавайте с сахарной пудрой, взбитыми сливками и ягодами.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "92.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "90.00"
+      },
+      {
+        "ingredient_name": "Какао-порошок",
+        "amount_grams": "40.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "0.50"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "0.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/2D48TSNV/swedish-brownie-sticky-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Грушевый пирог с корицей",
+    "category": "cakes",
+    "instructions": "1. Взбейте миксером масло с сахаром до пышности, затем по одному добавьте яйца.\n2. Просейте муку с разрыхлителем и введите в тесто попеременно со сливками, перемешивая минимально.\n3. Выложите половину теста в смазанную разъёмную форму диаметром 23 см.\n4. Очистите груши, удалите сердцевину, нарежьте кусочками и разложите на тесте. Посыпьте 1 ч. л. корицы и накройте оставшимся тестом.\n5. Выложите сверху второй слой груш, слегка вдавив их в тесто, посыпьте оставшейся корицей и тростниковым сахаром.\n6. Выпекайте при 180°C 30–45 минут до сухой зубочистки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "300.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "8.00"
+      },
+      {
+        "ingredient_name": "Сливки 33%",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Груша",
+        "amount_grams": "640.00"
+      },
+      {
+        "ingredient_name": "Сахар тростниковый",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Корица молотая",
+        "amount_grams": "6.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/F7ZVPZ4W/delicious-pear-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Вишнёвый закрытый пирог",
+    "category": "pastries_baking",
+    "instructions": "1. В большой миске соедините вишню, сахар, тапиоку, бренди, лимонную цедру и соль. Оставьте на 20 минут, периодически помешивая.\n2. Выложите начинку в форму диаметром 23 см, застеленную тестом, разложите сверху кусочки сливочного масла. Накройте вторым пластом теста и защипните края.\n3. Прикройте края фольгой и выпекайте при 190°C 30 минут, затем снимите фольгу и пеките ещё 25–30 минут до золотистой корочки. Остудите на решётке.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Вишня",
+        "amount_grams": "600.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "0.75"
+      },
+      {
+        "ingredient_name": "Крахмал кукурузный",
+        "amount_grams": "36.00"
+      },
+      {
+        "ingredient_name": "Вино красное сухое",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "500.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/886T6NJD/fresh-cherry-pie",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Клубничный пирог в желе",
+    "category": "pastries_baking",
+    "instructions": "1. Смешайте сахар, сухое клубничное желе и кукурузный крахмал. Влейте горячую воду и варите 3–4 минуты до прозрачности и загустения, затем остудите.\n2. Выложите клубнику в выпеченную основу для пирога и залейте остывшей массой. Уберите в холодильник до застывания. При подаче можно украсить взбитыми сливками.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Желе клубничное (сухая смесь)",
+        "amount_grams": "45.00"
+      },
+      {
+        "ingredient_name": "Крахмал кукурузный",
+        "amount_grams": "36.00"
+      },
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Клубника",
+        "amount_grams": "300.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/WXN4FBYR/fresh-strawberry-pie",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Абрикосовый пирог со штрейзелем",
+    "category": "pastries_baking",
+    "instructions": "1. Разогрейте духовку до 230°C заранее (минимум за 20 минут).\n2. Разломите абрикосы на половинки, удалите косточки и выложите их в сырую основу для пирога.\n3. В небольшом сотейнике растопите сливочное масло, всыпьте муку и сахар и перемешайте до густой массы. Снимите с огня и добавьте натёртый мускатный орех.\n4. Раскрошите тёплую масляную крошку руками поверх абрикосов.\n5. Выпекайте на нижнем уровне духовки 10 минут при 230°C, затем убавьте температуру до 180°C и пеките ещё не менее 40 минут (при необходимости прикрыв верх фольгой). Полностью остудите на решётке.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Абрикос",
+        "amount_grams": "600.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Мускатный орех",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "250.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/Y38N6BBZ/easy-apricot-pie",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Миндальный тарт",
+    "category": "pastries_baking",
+    "instructions": "1. Замесите тесто из 200 г масла, муки, 200 г сахара, молока, дрожжей, ванили и 4 желтков. Дайте тесту отдохнуть.\n2. Отдельно смешайте измельчённый миндаль, 200 г сахара, 2 белка, 1 ст. л. масла, апельсиновую цедру с соком и крошку печенья.\n3. Раскатайте тесто толщиной 6–9 мм в форму для тарта, сверху распределите миндальную начинку и выпекайте до золотистой готовности.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "215.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "500.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "400.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Дрожжи сухие",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Миндаль",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Апельсин",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Печенье песочное",
+        "amount_grams": "30.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/2375LXWQ/almond-tart",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Рулетики с корицей и сливочным сыром",
+    "category": "pastries_baking",
+    "instructions": "1. Разогрейте духовку до 200°C.\n2. Раскатайте каждый ломтик хлеба скалкой в тонкий пласт.\n3. Смешайте сливочный сыр, желток и 50 г сахара. Намажьте каждый ломтик и сверните рулетиком.\n4. В другой миске смешайте 200 г сахара и корицу. Окуните каждый рулетик в растопленное масло, затем обваляйте в сахаре с корицей.\n5. Выпекайте на несмазанном противне при 200°C 15 минут до румяности.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Хлеб белый тостовый",
+        "amount_grams": "400.00"
+      },
+      {
+        "ingredient_name": "Сыр творожный (крем-чиз)",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Корица молотая",
+        "amount_grams": "3.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/TSSYM6NY/cinnamon-roll-ups",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Вафельные рожки",
+    "category": "pastries_baking",
+    "instructions": "1. Взбейте яйца, постепенно добавляя сахар до кремообразной массы.\n2. Вмешайте растопленное сливочное масло и ваниль.\n3. Соедините муку с разрыхлителем и хорошо перемешайте с тестом.\n4. Выкладывайте примерно по 4 ч. л. теста в разогретую вафельницу для тонких вафель и выпекайте около 1 минуты с каждой стороны до золотистого цвета.\n5. Снимите горячую вафлю и сразу сверните её в рожок, пока она мягкая.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "165.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "130.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "8.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/6JG8XTLV/waffle-cone",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Яблочный штрудель",
+    "category": "pastries_baking",
+    "instructions": "1. Просейте 300 г муки, 1/2 ч. л. соли и 1 ч. л. сахара прямо в форму 20×20×5 см.\n2. Взбейте вилкой растительное масло с молоком, вылейте в муку и перемешайте. Распределите тесто по дну формы, сформировав бортики высотой около 2,5 см.\n3. Очистите яблоки от кожуры и сердцевины, нарежьте дольками и выложите на тесто.\n4. Смешайте сливочное масло, 150 г сахара, 2 ст. л. муки и щепотку соли в крошку и посыпьте сверху.\n5. Выпекайте при 220°C 40–45 минут до румяной корочки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яблоко",
+        "amount_grams": "640.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "215.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "4.50"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "155.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "110.40"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "30.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/PWZP3DFW/apple-strudel",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Лимонное песочное печенье",
+    "category": "pastries_baking",
+    "instructions": "1. Хорошо перемешайте все ингредиенты миксером на средней скорости до консистенции песочного теста.\n2. Скатайте шарики диаметром около 2,5 см, выложите на смазанный противень и слегка приплюсните вилкой.\n3. Выпекайте при 180°C 15–20 минут до лёгкой румяности.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "260.00"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "90.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Экстракт лимона",
+        "amount_grams": "10.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/KBHWQBCN/lemon-shortbread-cookies",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Печенье с шоколадной крошкой",
+    "category": "pastries_baking",
+    "instructions": "1. Разогрейте духовку до 180–190°C. Взбейте сливочное масло с обоими видами сахара до кремообразной массы. По одному вбейте яйца и добавьте ванильный экстракт.\n2. В отдельной миске соедините муку, соду и соль, затем на низкой скорости введите в масляную смесь. Вмешайте шоколадные капли.\n3. Выкладывайте тесто столовой ложкой на несмазанный противень и выпекайте 8–10 минут до золотистых краёв. Через 2 минуты переложите печенье на решётку для остывания.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Сахар тростниковый",
+        "amount_grams": "210.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "260.00"
+      },
+      {
+        "ingredient_name": "Сода пищевая",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Шоколад тёмный",
+        "amount_grams": "340.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/L8HWCPDG/chocolate-chip-cookie",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сахарное фигурное печенье",
+    "category": "pastries_baking",
+    "instructions": "1. Взбейте сливочное масло миксером 30 секунд. Добавьте сахар, разрыхлитель и соль, перемешайте. Вбейте яйцо, молоко и ваниль, затем постепенно введите муку. Разделите тесто пополам и при необходимости охладите 30 минут.\n2. Раскатайте каждую половину на слегка присыпанной мукой поверхности толщиной 3 мм, вырежьте формочками фигурки и выложите на несмазанный противень на расстоянии 2,5 см.\n3. Выпекайте при 190°C 7–8 минут до лёгкого зарумянивания снизу, затем остудите на решётке.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "4.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "260.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/GDFTZJLZ/sugar-cookie",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Яблочный крамбл",
+    "category": "pastries_baking",
+    "instructions": "1. Нарежьте яблоки, сбрызните лимонным соком, смешайте с сахаром, 2 ст. л. муки и цедрой. Выложите в основу для пирога.\n2. Перетрите ингредиенты для крошки (муку, специи и сливочное масло) в крупную крошку и посыпьте сверху.\n3. Выпекайте при 200°C 45–50 минут. Подавайте тёплым с мороженым.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яблоко",
+        "amount_grams": "1020.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "85.00"
+      },
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Корица молотая",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Имбирь молотый",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Мускатный орех",
+        "amount_grams": "0.60"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "60.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/6Z8XLP3W/apple-crumble-pie",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Слойки с абрикосовым джемом и орехами",
+    "category": "pastries_baking",
+    "instructions": "1. Смешайте сливочный сыр, масло и муку до однородного теста. Сформируйте шарики размером с грецкий орех и вдавите их в мини-формочки для маффинов.\n2. Выложите в центр каждой корзиночки по 1 ч. л. абрикосового джема и посыпьте рублеными орехами.\n3. Выпекайте при 165°C около 20 минут до лёгкой золотистости.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сыр творожный (крем-чиз)",
+        "amount_grams": "85.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "130.00"
+      },
+      {
+        "ingredient_name": "Джем абрикосовый",
+        "amount_grams": "80.00"
+      },
+      {
+        "ingredient_name": "Грецкий орех",
+        "amount_grams": "50.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/JLMKTXKT/filled-danish-pastry",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Печенье Мадлен",
+    "category": "pastries_baking",
+    "instructions": "1. Разогрейте духовку до 200°C. Смажьте формочки для мадлен растопленным маслом и присыпьте мукой (если формы не антипригарные).\n2. Взбейте яйца с сахаром до густой светлой массы.\n3. Смешайте муку с дрожжами, аккуратно вмешайте в яичную смесь, затем добавьте растопленное масло и ванильную эссенцию (или лимонный сок).\n4. Разложите тесто по формочкам, оставляя немного места для подъёма.\n5. Выпекайте 12 минут до лёгкой золотистости и упругости, затем остудите на решётке.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "125.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "125.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "4.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/22WB8HYN/madeleines",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Миндальные батончики с абрикосовым джемом",
+    "category": "pastries_baking",
+    "instructions": "1. Взбейте 120 г масла с 60 г коричневого сахара до пышности. Вмешайте оба вида муки лопаткой и замесите мягкое тесто.\n2. Раскатайте тесто в квадрат между двумя листами плёнки и охладите не менее 1 часа.\n3. Раскатайте тесто до толщины около 3 мм, наколите вилкой и выпекайте при 180°C 15–18 минут до румяности, затем остудите.\n4. Смажьте остывший корж абрикосовым джемом.\n5. Смешайте ингредиенты для верха, равномерно распределите по джему и выпекайте ещё 15 минут до золотистого цвета. Полностью остудите и нарежьте на батончики.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сахар тростниковый",
+        "amount_grams": "85.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "180.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная цельнозерновая",
+        "amount_grams": "80.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "80.00"
+      },
+      {
+        "ingredient_name": "Джем абрикосовый",
+        "amount_grams": "80.00"
+      },
+      {
+        "ingredient_name": "Миндаль",
+        "amount_grams": "80.00"
+      },
+      {
+        "ingredient_name": "Овсяные хлопья",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Хлопья кукурузные",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "30.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/F3QRLC6D/almond-cookie-bar",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Пирог со свежим инжиром",
+    "category": "pastries_baking",
+    "instructions": "1. Разогрейте духовку до 220°C. Выстелите форму половиной теста, остальное держите в холодильнике.\n2. Смешайте коричневый сахар и имбирь, добавьте инжир и лимонный сок, перемешайте. Выложите начинку в форму и разложите сверху кусочки сливочного масла.\n3. Раскатайте оставшееся тесто, нарежьте полосками, выложите решёткой и посыпьте 1 ст. л. сахара.\n4. Выпекайте 30 минут до золотисто-коричневой корочки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "400.00"
+      },
+      {
+        "ingredient_name": "Сахар тростниковый",
+        "amount_grams": "160.00"
+      },
+      {
+        "ingredient_name": "Имбирь молотый",
+        "amount_grams": "0.62"
+      },
+      {
+        "ingredient_name": "Инжир свежий",
+        "amount_grams": "450.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "45.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "15.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/C8S236HK/fresh-fig-pie",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Вафли",
+    "category": "pastries_baking",
+    "instructions": "1. Разогрейте и слегка смажьте вафельницу.\n2. В миске смешайте муку, сахар, разрыхлитель и 1/4 ч. л. соли, сделайте углубление в центре.\n3. В другой миске слегка взбейте яйца, добавьте молоко, масло и ваниль. Влейте жидкую смесь в сухую и перемешайте до увлажнения (допускаются небольшие комочки).\n4. Наливайте тесто в вафельницу и выпекайте до готовности согласно инструкции прибора. Подавайте тёплыми.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "230.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "12.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "420.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/TRYV6NLZ/waffles",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Чуррос",
+    "category": "pastries_baking",
+    "instructions": "1. В кастрюле соедините воду, соль, сахар и сливочное масло, доведите до кипения. Всыпьте всю муку сразу и снимите с огня.\n2. Энергично вымешайте ложкой, пока тесто не станет гладким и не начнёт отходить от стенок. По одному введите яйца, тщательно вмешивая каждое, затем добавьте лимонный экстракт и остудите.\n3. Разогрейте в широкой сковороде масло слоем 4 см до 190°C.\n4. Переложите тесто в кондитерский мешок с крупной насадкой «звезда», отсаживайте полоски длиной 18–23 см в горячее масло и жарьте по 2–3 штуки около 5 минут до румяности.\n5. Выложите на бумажные полотенца, щедро посыпьте тёплые чуррос сахарной пудрой и сразу подавайте.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "115.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "130.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Экстракт лимона",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "60.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/WTWXYKQB/churros",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Тарталетки с джемом",
+    "category": "pastries_baking",
+    "instructions": "1. Растопите сливочное масло, смешайте со сливочным сыром, кленовым сиропом и лимонным соком. Добавьте муку и замесите гладкое тесто. Охладите в холодильнике на ночь.\n2. Раскатайте тесто толщиной 6 мм, вырежьте кружки диаметром 7,5 см, сделайте в центре каждого углубление и выложите джем.\n3. Выпекайте на смазанном противне при 230°C около 15 минут до золотистой слоистой корочки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Сыр творожный (крем-чиз)",
+        "amount_grams": "115.00"
+      },
+      {
+        "ingredient_name": "Сироп кленовый",
+        "amount_grams": "20.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "130.00"
+      },
+      {
+        "ingredient_name": "Джем ягодный",
+        "amount_grams": "100.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/T62XZGJL/jam-tarts",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Соус песто",
+    "category": "sauces",
+    "instructions": "1. Измельчите в блендере базилик, оливковое масло, чеснок (по желанию добавьте 3 ст. л. грецких или кедровых орехов) до кремообразной консистенции.\n2. Переложите массу в миску, добавьте тёртый сыр и перемешайте вручную.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Базилик свежий",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "20.00"
+      },
+      {
+        "ingredient_name": "Сыр пармезан",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "220.80"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/BTQND7NN/pesto",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Красный песто с томатами черри",
+    "category": "sauces",
+    "instructions": "1. Разрежьте томаты черри пополам и удалите лишний сок.\n2. Сложите томаты, базилик, чеснок, рикотту и пармезан в стакан для взбивания, залейте оливковым маслом примерно до половины уровня ингредиентов.\n3. Измельчите погружным блендером до гладкого однородного соуса, приправьте солью и перцем по вкусу. Подавайте с пастой, украсив свежим базиликом.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Помидор",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Базилик свежий",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Сыр пармезан",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Сыр рикотта",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/8B8NLZ67/red-pesto",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Голландский соус (Голландез)",
+    "category": "sauces",
+    "instructions": "1. Сложите желтки, лимонный сок, соль, сахар, сухую горчицу и Табаско в верхнюю чашу водяной бани. Доведите воду в нижней кастрюле до кипения и убавьте огонь до минимума.\n2. Поставьте чашу на баню, добавьте очень холодное сливочное масло и непрерывно взбивайте венчиком, пока масло не растает, а соус не загустеет (если вода закипает слишком сильно, временно снимите чашу).\n3. Сразу подавайте соус тёплым. Если соус расслоится при подогреве, добавьте 1/2–1 ч. л. молока и энергично взбейте венчиком.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "80.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "45.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Горчица",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Соус Табаско",
+        "amount_grams": "1.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "50.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/FP4QZWFM/hollandaise",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Томатный соус",
+    "category": "sauces",
+    "instructions": "1. Очистите помидоры от кожицы, очистите чеснок и лук, разрежьте лук на четвертинки.\n2. Сложите все ингредиенты в кухонный комбайн или блендер и измельчите до гладкого однородного соуса.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Помидор",
+        "amount_grams": "455.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Орегано сушёный",
+        "amount_grams": "3.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/6JFVKMWY/tomato-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Мясной соус Болоньезе",
+    "category": "sauces",
+    "instructions": "1. Растопите сливочное масло с оливковым в большой кастрюле. Обжарьте лук, морковь, сельдерей и панчетту на среднем огне до лёгкого зарумянивания. Добавьте телячий фарш и жарьте, помешивая, пока мясо не перестанет быть розовым. Посолите и поперчите.\n2. Увеличьте огонь, влейте вино и выпарьте его.\n3. Протрите консервированные томаты через сито и добавьте к мясу.\n4. Накройте крышкой, убавьте огонь и тушите 1–1,5 часа до средней густоты, периодически помешивая. Влейте молоко и проварите ещё 5 минут.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "28.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Морковь",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Сельдерей стеблевой",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Бекон",
+        "amount_grams": "115.00"
+      },
+      {
+        "ingredient_name": "Фарш телячий",
+        "amount_grams": "680.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      },
+      {
+        "ingredient_name": "Вино белое сухое",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Томаты консервированные измельчённые",
+        "amount_grams": "795.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "120.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/WHNLYQMK/bolognese-meat-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Соус Айоли",
+    "category": "sauces",
+    "instructions": "1. Измельчите чеснок и разотрите его ножом с щепоткой соли в пасту. В миске взбейте желток, лимонный сок и горчицу.\n2. Соедините оба вида масла и вводите по несколько капель в желтковую массу, непрерывно взбивая до образования густой эмульсии.\n3. Вмешайте чесночную пасту, приправьте солью и перцем. Если соус слишком густой, добавьте 1–2 капли воды. Накройте и охладите перед подачей.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "42.00"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "55.20"
+      },
+      {
+        "ingredient_name": "Горчица",
+        "amount_grams": "2.50"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "10.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/DD34DZ4X/aioli",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Майонез",
+    "category": "sauces",
+    "instructions": "1. Поместите яйцо, соль и лимонный сок в блендер или кухонный комбайн.\n2. Включите высокую скорость и тонкой струйкой медленно вливайте растительное масло, пока соус не загустеет до нужной консистенции.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "220.80"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/NNCPWZN7/mayonnaise",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Соус Дзадзики",
+    "category": "sauces",
+    "instructions": "1. Очистите огурец, удалите семена ложкой, натрите на тёрке, посолите и оставьте на несколько минут.\n2. Смешайте в миске йогурт, сметану, лимонный сок, рисовый уксус и оливковое масло. Добавьте чеснок, укроп и приправу.\n3. Хорошо отожмите натёртый огурец через бумажное полотенце и вмешайте в йогуртовую основу.\n4. Приправьте солью и перцем по вкусу, уберите в холодильник минимум на пару часов для настаивания. Подавайте с питой или свежими овощами.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Огурец",
+        "amount_grams": "65.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "9.00"
+      },
+      {
+        "ingredient_name": "Йогурт натуральный",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Сметана 15%",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Уксус рисовый",
+        "amount_grams": "7.50"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Укроп",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Орегано сушёный",
+        "amount_grams": "0.75"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/VYC2R2JD/tzatziki-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Соус тартар",
+    "category": "sauces",
+    "instructions": "1. Соедините все ингредиенты в небольшой миске, хорошо перемешайте и уберите в холодильник на 10–15 минут перед подачей, чтобы вкусы соединились.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Майонез",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Сметана 15%",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Каперсы",
+        "amount_grams": "20.00"
+      },
+      {
+        "ingredient_name": "Корнишоны маринованные",
+        "amount_grams": "40.00"
+      },
+      {
+        "ingredient_name": "Петрушка",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Эстрагон (тархун) свежий",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "20.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/GGVJQVTN/homemade-tartar-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Соус Чимичурри",
+    "category": "sauces",
+    "instructions": "1. Соедините петрушку, кинзу, каперсы и чеснок в миске. Добавьте уксус, соль, красный и чёрный перец, перемешайте.\n2. Влейте оливковое масло, тщательно перемешайте и дайте настояться 30 минут. Отлично подходит к стейкам, свинине и курице.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Петрушка",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Кинза",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Каперсы",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Уксус винный",
+        "amount_grams": "22.50"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "9.00"
+      },
+      {
+        "ingredient_name": "Перец чили хлопья",
+        "amount_grams": "1.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "110.40"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/F3P4Y5Z4/chimichurri",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Соус Терияки",
+    "category": "sauces",
+    "instructions": "1. Смешайте все ингредиенты — можно использовать как маринад для мяса (мариновать до 24 часов перед запеканием или грилем).\n2. Чтобы получить густой соус-глазурь, уварите смесь на слабом огне, при желании добавив немного кукурузного крахмала.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Соус соевый",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Вино белое сухое",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Имбирь молотый",
+        "amount_grams": "5.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/CN687DRJ/teriyaki-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сливовый соус барбекю",
+    "category": "sauces",
+    "instructions": "1. Обжарьте лук в масле в кастрюле с толстым дном на среднем огне около 5 минут до золотистого цвета.\n2. Добавьте остальные ингредиенты и варите без крышки на медленном огне около 1 часа, чаще помешивая ближе к концу, пока сливы не разварятся, а соус не загустеет. Остудите до комнатной температуры и подавайте к свинине или курице.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "14.00"
+      },
+      {
+        "ingredient_name": "Слива",
+        "amount_grams": "455.00"
+      },
+      {
+        "ingredient_name": "Джем ягодный",
+        "amount_grams": "80.00"
+      },
+      {
+        "ingredient_name": "Уксус бальзамический",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Горчица",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/7C8GZYG6/plum-bbq-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Медово-горчичная заправка",
+    "category": "sauces",
+    "instructions": "1. Взбейте масло и уксус в блендере в импульсном режиме до кремообразного состояния.\n2. Добавьте мёд, горчицу и специи, взбивайте на низкой скорости до однородности.\n3. Накройте и охладите в холодильнике не менее 1 часа перед подачей.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мёд",
+        "amount_grams": "42.00"
+      },
+      {
+        "ingredient_name": "Горчица",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "110.40"
+      },
+      {
+        "ingredient_name": "Уксус винный",
+        "amount_grams": "120.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/4XQ6L7N6/honey-mustard-dressing",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Заправка Винегрет",
+    "category": "sauces",
+    "instructions": "1. Сложите все ингредиенты в банку с крышкой и хорошо встряхните. Дайте настояться заранее для раскрытия ароматов; перед подачей удалите зубчик чеснока.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Горчица",
+        "amount_grams": "7.50"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "28.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "40.00"
+      },
+      {
+        "ingredient_name": "Уксус винный",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "56.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/4NJZG5SZ/vinaigrette",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Томатная сальса",
+    "category": "sauces",
+    "instructions": "1. Соедините все ингредиенты в миске и аккуратно перемешайте. Подавайте сразу или храните в холодильнике под крышкой не дольше одного дня.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Помидор",
+        "amount_grams": "480.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "25.00"
+      },
+      {
+        "ingredient_name": "Перец халапеньо",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Кинза",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Лайм",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "4.50"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "0.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/LM6W6SGN/fresh-salsa",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Масляный крем",
+    "category": "creams_glazes",
+    "instructions": "1. Взбейте сливочное масло несколько секунд на средней скорости до мягкости.\n2. Постепенно, порциями (примерно по 120 г), введите сахарную пудру на средне-высокой скорости.\n3. Добавьте молоко и ваниль и взбивайте на высокой скорости около 3 минут до лёгкой пышной текстуры.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Сливки 33%",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "905.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/S45H4R5S/basic-buttercream",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Крем-чиз для торта",
+    "category": "creams_glazes",
+    "instructions": "1. Дайте сливочному сыру и маслу согреться до комнатной температуры.\n2. Взбейте сливочный сыр с маслом до однородности, добавьте ванильный экстракт и постепенно введите сахарную пудру до гладкого крема.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сыр творожный (крем-чиз)",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/SBJJZPGB/cream-cheese-frosting",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Лимонный курд",
+    "category": "creams_glazes",
+    "instructions": "1. Снимите с лимонов цедру тонкими полосками и измельчите её в блендере с сахаром около 20 секунд.\n2. Переложите сахар с цедрой, лимонный сок, яйца, желтки и растопленное масло в сотейник с толстым дном. Перемешайте венчиком и варите на средне-слабом огне, постоянно помешивая деревянной ложкой 8–9 минут до загустения (не доводите до кипения).\n3. Сразу протрите курд через мелкое сито, накройте плёнкой в контакт, остудите и уберите в холодильник.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "180.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "205.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "90.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/6XBKGRM5/fresh-lemon-curd",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Кондитерский заварной крем",
+    "category": "creams_glazes",
+    "instructions": "1. Налейте молоко в сотейник с толстым дном, добавьте семена и стручок ванили и доведите до кипения.\n2. В миске взбейте кукурузный крахмал, сахар и соль, постепенно введите яйца до однородности.\n3. Влейте немного горячего молока в яичную смесь для темперирования, затем перелейте всё обратно в кастрюлю.\n4. Варите, непрерывно помешивая венчиком, до загустения. Снимите с огня и вмешайте сливочное масло.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "475.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "2.50"
+      },
+      {
+        "ingredient_name": "Крахмал кукурузный",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "115.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "55.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/J7DPX2R8/pastry-cream",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Крем-англез",
+    "category": "creams_glazes",
+    "instructions": "1. Доведите молоко, сливки и ваниль до кипения, следя, чтобы смесь не пригорела.\n2. Взбейте желтки с сахаром венчиком до светлой кремообразной массы, затем тонкой струйкой введите горячее молоко, постоянно помешивая.\n3. Верните смесь в сотейник и прогревайте на очень слабом огне, непрерывно помешивая деревянной ложкой, пока крем не начнёт обволакивать ложку (не допускайте кипения!).\n4. Снимите с огня, помешивайте ещё 2 минуты, затем процедите через мелкое сито.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "500.00"
+      },
+      {
+        "ingredient_name": "Сливки 33%",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/TGR5KJQ3/vanilla-custard",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Кленово-карамельный соус",
+    "category": "creams_glazes",
+    "instructions": "1. Соедините сливки, сахар и кленовый сироп в сотейнике с толстым дном. Помешивайте на среднем огне до растворения сахара, затем доведите до кипения.\n2. Убавьте огонь до средне-слабого и варите около 35 минут, периодически помешивая венчиком, пока соус не приобретёт карамельный цвет и не уварится до 420 мл.\n3. Добавьте ароматизатор (по желанию) и слегка остудите.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сливки 33%",
+        "amount_grams": "480.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Сироп кленовый",
+        "amount_grams": "163.40"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/7XHDPQ8Y/maple-caramel-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Шоколадный ганаш для начинки",
+    "category": "creams_glazes",
+    "instructions": "1. Доведите сливки почти до кипения, снимите с огня и вмешайте сметану.\n2. Залейте горячей смесью нарубленный шоколад в стеклянной миске и размешайте до гладкого блестящего ганаша.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сливки 33%",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Сметана 15%",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Шоколад тёмный",
+        "amount_grams": "255.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/C66CX3S3/ganache-filling",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Белковый заварной крем",
+    "category": "creams_glazes",
+    "instructions": "1. Соедините сахар, белки, холодную воду, винный камень и соль в верхней чаше водяной бани.\n2. Поставьте над кипящей водой и непрерывно взбивайте миксером около 7 минут до устойчивых пиков. В конце добавьте ваниль.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "70.00"
+      },
+      {
+        "ingredient_name": "Винный камень",
+        "amount_grams": "0.88"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "0.50"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "2.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/JLLKB2HY/fluffy-frosting",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Апельсиново-лимонная глазурь",
+    "category": "creams_glazes",
+    "instructions": "1. Разотрите сливочное масло с апельсиновой и лимонной цедрой.\n2. Добавьте белки и соль, перемешайте. Попеременно вводите сахарную пудру и цитрусовые соки, взбивая до гладкой консистенции, удобной для нанесения. По желанию подкрасьте.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Апельсин",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "7.50"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "45.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "70.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "0.50"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "480.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/4V8B3Q74/orange-lemon-frosting",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Миндальные коржи-меренги",
+    "category": "creams_glazes",
+    "instructions": "1. Застелите 2 противня пергаментом, начертите на каждом по 8 кругов диаметром 8 см, переверните бумагу, слегка смажьте маслом и присыпьте мукой. Измельчите миндаль с 5 1/2 ст. л. сахара в мелкую пудру.\n2. Разогрейте духовку до 110°C. Взбейте белки с винным камнем около 5 минут до пены, затем постепенно введите 100 г сахара и взбивайте ещё 5 минут до глянцевых пиков. На низкой скорости вмешайте крахмал и уксус, затем лопаткой аккуратно введите миндальную пудру. Распределите по кругам.\n3. Сушите в духовке 1 час 15 минут, поменяв противни местами в середине времени. Остудите на решётках.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "182.50"
+      },
+      {
+        "ingredient_name": "Миндаль",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "140.00"
+      },
+      {
+        "ingredient_name": "Винный камень",
+        "amount_grams": "0.88"
+      },
+      {
+        "ingredient_name": "Крахмал кукурузный",
+        "amount_grams": "16.00"
+      },
+      {
+        "ingredient_name": "Уксус столовый 9%",
+        "amount_grams": "2.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/2NXDVWYJ/meringue-discs",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сливово-ежевичный компоте в красном вине",
+    "category": "creams_glazes",
+    "instructions": "1. В сотейнике доведите красное вино с водой до лёгкого кипения. Добавьте сливы, апельсиновую цедру, корицу, душистый перец и сахар, варите на слабом огне около 6 минут.\n2. Добавьте ежевику, осторожно перемешайте и варите ещё 2 минуты. Влейте портвейн, разлейте по креманкам и остудите. Подавайте со взбитыми сливками.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Вино красное сухое",
+        "amount_grams": "660.00"
+      },
+      {
+        "ingredient_name": "Слива",
+        "amount_grams": "455.00"
+      },
+      {
+        "ingredient_name": "Ежевика",
+        "amount_grams": "300.00"
+      },
+      {
+        "ingredient_name": "Апельсин",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Корица молотая",
+        "amount_grams": "12.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "0.62"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Сливки 33%",
+        "amount_grams": "100.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/CC3HBYD8/plum-berry-compote",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Дрожжевое тесто для пиццы",
+    "category": "doughs_bases",
+    "instructions": "1. Всыпьте дрожжи в тёплую воду. Добавьте 520 г муки и соль, хорошо вымесите миксером 2–3 минуты. Подсыпьте оставшуюся муку до мягкого теста. Накройте плёнкой и оставьте подходить на 1–1,5 часа до увеличения вдвое.\n2. Выложите тесто на присыпанную мукой поверхность, вымесите до гладкости, разделите на 3 части и растяните по форме для пиццы.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Дрожжи сухие",
+        "amount_grams": "18.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "650.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "6.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/CM2GXMYX/best-pizza-dough",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Слоёно-песочное тесто для пирога",
+    "category": "doughs_bases",
+    "instructions": "1. Смешайте муку с солью. Добавьте холодное масло и смалец и перетрите руками до крупной крошки.\n2. Понемногу добавляйте ледяную воду, пока тесто не начнёт собираться в ком (не вымешивайте долго). Заверните в плёнку и уберите в холодильник на 30 минут, затем раскатайте на присыпанной мукой поверхности. Выход — 2 основы диаметром 23 см.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "420.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "260.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/ZYFZ77XP/flaky-butter-pie-crust",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Тесто для печенья",
+    "category": "doughs_bases",
+    "instructions": "1. Тщательно разотрите сливочное масло, сахар, ваниль и яичные желтки (белки можно оставить для смазывания).\n2. Вмешайте муку, разрыхлитель и соль.\n3. Сформируйте шар, разделите на 4 части и заверните неиспользуемые порции в плёнку до выпечки.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "280.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "390.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "4.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/4PJDTS36/basic-cookie-dough",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Бисквит на горячем молоке",
+    "category": "doughs_bases",
+    "instructions": "1. Взбейте яйца до очень светлой пышной массы. Вбейте сахар, соль и ваниль, затем добавьте сливочное масло и кипящее молоко.\n2. Просейте муку с разрыхлителем и быстро вмешайте в тесто.\n3. Сразу перелейте в подготовленную форму и выпекайте при 180°C 25–30 минут до готовности.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "400.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "260.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "8.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/G6VTZQYM/sponge-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Шоколадный бисквит",
+    "category": "doughs_bases",
+    "instructions": "1. Просейте вместе сахар, муку и какао. Взбейте белки на высокой скорости до пены, добавьте винный камень и ваниль и взбивайте ещё 5 минут до устойчивых пиков. В 4 приёма аккуратно вмешайте сухую смесь лопаткой.\n2. Выложите тесто в несмазанную форму с отверстием посередине (25 см) и выпекайте при 190°C 40 минут до упругости.\n3. Переверните форму вверх дном на 2 часа до полного остывания, затем аккуратно проведите ножом по стенкам и извлеките бисквит.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "400.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Какао-порошок",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "420.00"
+      },
+      {
+        "ingredient_name": "Винный камень",
+        "amount_grams": "3.50"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/XQ2S8V5G/chocolate-sponge-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Бисквит на тёплом молоке",
+    "category": "doughs_bases",
+    "instructions": "1. Растопите сливочное масло в горячем молоке.\n2. Взбейте яйца с ванилью на высокой скорости около 3 минут до густой светлой массы. Постепенно введите сахар, взбивая ещё 4–5 минут на средней скорости.\n3. Аккуратно вмешайте муку, соду и соль, затем влейте молочно-масляную смесь.\n4. Перелейте в смазанную и присыпанную мукой форму диаметром 23 см и выпекайте при 180°C 25–30 минут. Остудите 15 минут перед извлечением.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "130.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "4.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/JMZKNDT7/hot-milk-sponge-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Песочная основа на растительном масле",
+    "category": "doughs_bases",
+    "instructions": "1. Смешайте сухие ингредиенты, влейте растительное масло с молоком и перемешайте вилкой до увлажнения муки. Распределите тесто руками по дну и стенкам формы для пирога.\n2. Часто наколите основу вилкой и выпекайте 15 минут при 220°C (если тесто вздуется, аккуратно проколите вилкой). Подходит для кремовых и открытых пирогов.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "290.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "165.60"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "45.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/P5RC5347/no-roll-pie-crust",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Песочная основа для тарта",
+    "category": "doughs_bases",
+    "instructions": "1. Разотрите руками все ингредиенты до крошки, плотно и равномерно утрамбуйте по дну и бортикам формы диаметром 20–23 см.\n2. Выпекайте при 200°C 10–15 минут до светло-золотистого цвета. Наполняйте начинкой непосредственно перед подачей.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "90.00"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "36.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "1.25"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/BW3LCRWJ/cookie-pie-crust",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Рубленое песочное тесто",
+    "category": "doughs_bases",
+    "instructions": "1. Просейте муку с солью.\n2. Перетрите с холодным маслом до мелкой крошки.\n3. Добавьте немного холодной воды, чтобы замесить плотное тесто, и слегка обомните на присыпанной мукой поверхности.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "224.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "0.50"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "56.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/D824J2TJ/shortcrust-pastry",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Миндально-финиковая основа без выпечки",
+    "category": "doughs_bases",
+    "instructions": "1. Удалите косточки из фиников.\n2. Измельчите все ингредиенты в кухонном комбайне, добавив 1 ч. л. воды (или чуть больше), чтобы масса слипалась.\n3. Выложите в форму для пирога и плотно утрамбуйте по дну и стенкам.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Миндаль",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Финики",
+        "amount_grams": "300.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "6.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/C8X5H7DF/raw-almond-pie-crust",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Лимонный бисквит",
+    "category": "doughs_bases",
+    "instructions": "1. Разогрейте духовку до 180°C, смажьте и присыпьте мукой форму для кекса. Взбейте желтки с холодной водой до густой светлой массы, постепенно добавьте сахар и взбивайте ещё 2 минуты.\n2. В мерный стакан насыпьте кукурузный крахмал и досыпьте мукой до объёма 240 мл. Просейте с разрыхлителем и солью и вмешайте в желтковую массу.\n3. Отдельно взбейте белки с лимонным экстрактом до устойчивых пиков и аккуратно введите в тесто.\n4. Выпекайте 30 минут до готовности.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "130.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "1.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Крахмал кукурузный",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Экстракт лимона",
+        "amount_grams": "5.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/Z2WSXMLJ/cream-sponge-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Овсяная основа для пирога и чизкейка",
+    "category": "doughs_bases",
+    "instructions": "1. Смешайте все ингредиенты и плотно утрамбуйте по дну и бортикам формы.\n2. Выпекайте пустую основу 10 минут на среднем жаре, слегка остудите и заполните начинкой.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Овсяные хлопья",
+        "amount_grams": "90.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная цельнозерновая",
+        "amount_grams": "65.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "2.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "100.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/MKNZ5PNV/oatmeal-pie-crust",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Хумус",
+    "category": "appetizers",
+    "instructions": "1. Слейте половину жидкости из банки с нутом. Поместите нут, чеснок, лимонный сок и тахини в блендер и взбивайте на высокой скорости до однородной кремообразной пасты.\n2. При подаче сбрызните оливковым маслом первого отжима и украсьте свежей мятой.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Нут",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "45.00"
+      },
+      {
+        "ingredient_name": "Кунжут",
+        "amount_grams": "60.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/LTSKGHXC/easy-hummus",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Гуакамоле",
+    "category": "appetizers",
+    "instructions": "1. Разрежьте авокадо пополам, удалите косточки и выньте мякоть ложкой в миску.\n2. Разомните авокадо вилкой, добавьте лук, халапеньо, кинзу, базилик и орегано, перемешайте.\n3. Приправьте по вкусу солью, перцем и соком лайма. Подавайте сразу или храните в холодильнике, прижав пищевую плёнку прямо к поверхности соуса.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Авокадо",
+        "amount_grams": "340.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "24.00"
+      },
+      {
+        "ingredient_name": "Перец халапеньо",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Кинза",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "0.31"
+      },
+      {
+        "ingredient_name": "Лайм",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Базилик свежий",
+        "amount_grams": "2.00"
+      },
+      {
+        "ingredient_name": "Орегано сушёный",
+        "amount_grams": "1.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/X55JHXYZ/guacamole",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Брускетта с томатами и пармезаном",
+    "category": "appetizers",
+    "instructions": "1. Смешайте нарезанные помидоры, чеснок, оливковое масло, бальзамический уксус, 180 мл пармезана, базилик, соль и перец. Дайте настояться.\n2. Нарежьте хлеб наискосок, смажьте оливковым маслом и подрумяньте под грилем с обеих сторон.\n3. Выложите томатную начинку на горячие ломтики хлеба, посыпьте оставшимся пармезаном и запеките под грилем до расплавления сыра. Подавайте сразу.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Багет",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Помидор",
+        "amount_grams": "600.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "20.00"
+      },
+      {
+        "ingredient_name": "Уксус бальзамический",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "55.20"
+      },
+      {
+        "ingredient_name": "Сыр пармезан",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Базилик свежий",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/DBM5JHSY/bruschetta",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Паштет из куриной печени",
+    "category": "appetizers",
+    "instructions": "1. Обжарьте куриную печень с луком на жире или сливочном масле до готовности.\n2. Измельчите печень с луком и варёным яйцом в блендере (или протрите через мелкое сито), добавьте сливочное масло, соль и перец.\n3. Взбейте до гладкого паштета и охладите. Подавайте с рубленой петрушкой на крекерах или хрустящем хлебе.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Печень куриная",
+        "amount_grams": "455.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "55.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/DD6D4WXL/chicken-liver-pate",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Паштет из свиной печени с белыми грибами",
+    "category": "appetizers",
+    "instructions": "1. Отварите сушёные белые грибы в сотейнике 5 минут до мягкости и слейте воду.\n2. На сковороде растопите сливочное масло и обжарьте лук с чесноком на среднем огне.\n3. Нарежьте промытую печень небольшими кусочками, выложите к луку вместе с грибами, влейте вино, доведите до кипения и тушите до полной готовности печени.\n4. Остудите и измельчите в кухонном комбайне до гладкости (при необходимости добавьте немного растопленного масла), приправьте солью и перцем.\n5. Переложите в банки и храните в холодильнике до недели.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Печень свиная",
+        "amount_grams": "500.00"
+      },
+      {
+        "ingredient_name": "Белые грибы сушёные",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Вино красное сухое",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "0.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/24NHH7D4/homemade-pork-liver-p-t",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Паштет из тунца",
+    "category": "appetizers",
+    "instructions": "1. Измельчите тунец и петрушку в кухонном комбайне в импульсном режиме.\n2. Добавьте мягкое сливочное масло и лимонный сок, взбейте до однородной пасты. Приправьте солью и чёрным перцем.\n3. Подавайте с крекерами, тостами или палочками свежего сельдерея.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "170.00"
+      },
+      {
+        "ingredient_name": "Петрушка",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "15.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/DKRQHZ4B/italian-tuna-pate",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сливочный дип с маслинами",
+    "category": "appetizers",
+    "instructions": "1. Взбейте сливочный сыр до мягкости, вмешайте сметану, затем добавьте все остальные ингредиенты и хорошо перемешайте.\n2. Накройте и охладите перед подачей. Подавайте со свежими овощами или чипсами.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сыр творожный (крем-чиз)",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Сметана 15%",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Оливки",
+        "amount_grams": "35.00"
+      },
+      {
+        "ingredient_name": "Чеснок сушёный",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Петрушка",
+        "amount_grams": "7.00"
+      },
+      {
+        "ingredient_name": "Соус вустерский",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Паприка",
+        "amount_grams": "8.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/DHGBFLC5/olive-dip",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сливочный дип со свежим шпинатом",
+    "category": "appetizers",
+    "instructions": "1. Припустите шпинат на пару, хорошо отожмите лишнюю жидкость и мелко нарежьте.\n2. Смешайте сметану, майонез и измельчённый чеснок.\n3. Добавьте шпинат, приправьте солью и перцем и перемешайте.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Шпинат",
+        "amount_grams": "360.00"
+      },
+      {
+        "ingredient_name": "Сметана 15%",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Майонез",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/XSWTX5RV/fresh-spinach-dip",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Яичный дип с зеленью",
+    "category": "appetizers",
+    "instructions": "1. Очистите яйца, разрежьте пополам и протрите желтки через сито. По капле вмешайте растительное масло в желтки, взбивая до гладкой эмульсии.\n2. Добавьте рубленую зелень и сметану, приправьте горчицей, солью и лимонным соком.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "92.00"
+      },
+      {
+        "ingredient_name": "Петрушка",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Сметана 15%",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Горчица",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "10.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/FXYFG372/egg-dip",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Киш с ветчиной и сыром",
+    "category": "appetizers",
+    "instructions": "1. Взбейте яйца со сливками, добавьте сыр, ветчину, перец, соль и специи. Вылейте смесь в подготовленную основу для киша.\n2. Выпекайте при 180°C 40–45 минут, пока нож, вставленный ближе к центру, не будет выходить чистым. Дайте постоять 10 минут перед подачей.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сыр чеддер",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Ветчина",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Перец болгарский",
+        "amount_grams": "80.00"
+      },
+      {
+        "ingredient_name": "Сливки 10%",
+        "amount_grams": "480.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Мускатный орех",
+        "amount_grams": "1.25"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "275.00"
+      },
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "250.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/NBMF3D52/ham-quiche",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Киш с тунцом, беконом и грибами",
+    "category": "appetizers",
+    "instructions": "1. Разогрейте духовку до 190°C. Обжарьте лук с беконом на сухой сковороде до мягкости и выложите в неглубокую форму для запекания.\n2. Взбейте яйца со специями и розмарином. Слейте жидкость с тунца, разомните рыбу и добавьте к бекону с луком.\n3. Залейте яичной смесью, сверху разложите ломтики помидора и шампиньонов. Выпекайте 30 минут до схватывания и золотистой корочки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Тунец консервированный",
+        "amount_grams": "185.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Бекон",
+        "amount_grams": "75.00"
+      },
+      {
+        "ingredient_name": "Помидор",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Шампиньоны",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      },
+      {
+        "ingredient_name": "Розмарин сушёный",
+        "amount_grams": "0.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/W7F4DXDH/tuna-quiche",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Киш с беконом и чеддером",
+    "category": "appetizers",
+    "instructions": "1. Смешайте яйца, молоко, соль и перец.\n2. Перемешайте тёртый сыр с мукой, добавьте бекон и сыр к яичной смеси.\n3. Вылейте начинку в основу для пирога и выпекайте 1 час при 180°C. Дайте постоять 15 минут перед нарезкой.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "360.00"
+      },
+      {
+        "ingredient_name": "Бекон",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Сыр чеддер",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "7.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/ZLYTRQKD/bacon-quiche",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Кростини с оливками и сыром",
+    "category": "appetizers",
+    "instructions": "1. Крупно порубите оливки и маслины в кухонном комбайне и переложите в миску. Измельчите чеснок.\n2. Взбейте чеснок, пармезан, сливочное и оливковое масло в пасту, затем соедините с оливками, полутвёрдым сыром и петрушкой.\n3. Нарежьте багет тонкими ломтиками, щедро намажьте оливково-сырной массой и запеките под грилем до пузырьков и лёгкой румяности.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Оливки",
+        "amount_grams": "140.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Сыр пармезан",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "60.00"
+      },
+      {
+        "ingredient_name": "Масло оливковое",
+        "amount_grams": "28.00"
+      },
+      {
+        "ingredient_name": "Сыр гауда",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Петрушка",
+        "amount_grams": "6.00"
+      },
+      {
+        "ingredient_name": "Багет",
+        "amount_grams": "250.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/VLFHWXZC/olive-crostini",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Горячий сырный дип с артишоками",
+    "category": "appetizers",
+    "instructions": "1. Натрите сыры, смешайте с нарезанными артишоками, майонезом, луком и чесноком.\n2. Выложите массу в форму для запекания и выпекайте при 230°C 30–40 минут до румяных краёв. Подавайте горячим с крекерами.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сыр пармезан",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Сыр моцарелла",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Майонез",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Артишоки консервированные",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "36.00"
+      },
+      {
+        "ingredient_name": "Чеснок свежий",
+        "amount_grams": "15.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/XFB4426F/artichoke-dip",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Запечённый дип со шпинатом и рикоттой",
+    "category": "appetizers",
+    "instructions": "1. Разморозьте и хорошо отожмите шпинат.\n2. Смешайте рикотту, сливочный сыр, лук, чесночный порошок, перец и шпинат.\n3. Выложите в смазанную форму 20×20 см и запекайте 20 минут при 180°C. Подавайте горячим с крекерами.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Шпинат",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Сыр рикотта",
+        "amount_grams": "240.00"
+      },
+      {
+        "ingredient_name": "Чеснок сушёный",
+        "amount_grams": "3.00"
+      },
+      {
+        "ingredient_name": "Сыр творожный (крем-чиз)",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/XBXG45KZ/spinach-ricotta-dip",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Творожная запеканка с манкой",
+    "category": "cakes",
+    "instructions": "1. Разомните творог вилкой в миске или измельчите в блендере.\n2. Добавьте яйца и взбейте на средней скорости.\n3. Всыпьте манную крупу, влейте молоко, добавьте сахар, сухие дрожжи и ванильный экстракт, перемешайте до однородной гладкой массы.\n4. Перелейте тесто в смазанную и слегка присыпанную мукой форму диаметром 20 см.\n5. Выпекайте при 190°C 30–35 минут до сухой зубочистки. Остудите в форме 10 минут, затем переложите на решётку. Подавайте с ягодным джемом.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Творог 5%",
+        "amount_grams": "500.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Крупа манная",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Дрожжи сухие",
+        "amount_grams": "16.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/3FTP6B22/cottage-cheese-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Лимонный кекс на йогурте",
+    "category": "cakes",
+    "instructions": "1. Смешайте венчиком йогурт, сахар, яйца, лимонную цедру, лимонный сок и ванильный экстракт.\n2. Вмешайте просеянную муку с разрыхлителем.\n3. Аккуратно влейте подсолнечное масло и перемешайте до густого гладкого теста.\n4. Перелейте в смазанную и присыпанную мукой форму для кекса и выпекайте при 180°C 50–60 минут до сухой шпажки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "8.00"
+      },
+      {
+        "ingredient_name": "Йогурт натуральный",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "165.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "50.00"
+      },
+      {
+        "ingredient_name": "Масло подсолнечное",
+        "amount_grams": "115.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "2.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/WRQPKFW6/lemon-yogurt-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Запеканка из рикотты с манго",
+    "category": "cakes",
+    "instructions": "1. Разогрейте духовку до 200°C. Взбейте миксером рикотту, сахар, кукурузный крахмал, лимонную цедру и желтки до однородности.\n2. В отдельной миске взбейте белки до устойчивых пиков и аккуратно вмешайте в массу из рикотты.\n3. Растопите сливочное масло в жаропрочной сковороде диаметром 25 см на средне-сильном огне, обжарьте миндаль 1 минуту до золотистости и снимите с огня.\n4. Выложите массу поверх миндаля, прогрейте 1 минуту без перемешивания, затем переставьте в духовку и выпекайте 12–14 минут до схватывания.\n5. Переверните на блюдо, посыпьте сахарной пудрой и украсьте ломтиками манго.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сыр рикотта",
+        "amount_grams": "450.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Крахмал кукурузный",
+        "amount_grams": "36.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "165.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Миндаль",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Сахарная пудра",
+        "amount_grams": "30.00"
+      },
+      {
+        "ingredient_name": "Манго",
+        "amount_grams": "340.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/Q7GQYBBB/mango-ricotta-cake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Чизкейк со сметанной заливкой",
+    "category": "cakes",
+    "instructions": "1. Взбейте миксером творожный сыр, яйца, 200 г сахара, соль и 3/4 ч. л. ванили до однородной массы. Перелейте в смазанную маслом разъёмную форму диаметром 23 см.\n2. Выпекайте при 165°C 45–50 минут, затем остудите в форме на решётке 20 минут.\n3. Смешайте сметану, 1/2 ч. л. ванили и 2 ст. л. сахара, распределите по верху чизкейка и верните в духовку ещё на 10 минут.\n4. Остудите и украсьте тёртым шоколадом или свежими ягодами.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сыр творожный (крем-чиз)",
+        "amount_grams": "680.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "275.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "230.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "6.25"
+      },
+      {
+        "ingredient_name": "Сметана 15%",
+        "amount_grams": "240.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/G4V8MYM7/simple-cheesecake",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Сконы с изюмом",
+    "category": "pastries_baking",
+    "instructions": "1. Разогрейте духовку до 200°C и слегка смажьте противень.\n2. Просейте муку с разрыхлителем, перетрите с маслом и сахаром в мелкую крошку. Влейте молоко, добавьте изюм и аккуратно замесите мягкое тесто.\n3. На присыпанной мукой поверхности раскатайте тесто толщиной около 2 см, вырежьте кружки диаметром 6 см, выложите на противень, смажьте желтком и оставьте на 10 минут.\n4. Выпекайте 12–15 минут до подъёма и золотистой корочки.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "230.00"
+      },
+      {
+        "ingredient_name": "Разрыхлитель теста",
+        "amount_grams": "16.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "70.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "75.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "160.00"
+      },
+      {
+        "ingredient_name": "Изюм",
+        "amount_grams": "75.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "55.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/68J6C6RW/raisin-scones",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Брауни с шоколадно-ореховой пастой",
+    "category": "pastries_baking",
+    "instructions": "1. Разогрейте духовку до 180°C. Смешайте муку с солью.\n2. Взбейте сливочное масло миксером до пышности, добавьте сахар, яйца и ванильный экстракт, затем вмешайте шоколадно-ореховую пасту до кремообразной массы.\n3. Всыпьте муку с солью и перемешайте.\n4. Перелейте тесто в смазанную квадратную форму 20×20 см (или 28×18 см) и выпекайте 27–32 минуты. Остудите в форме на решётке.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "65.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "115.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "200.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "110.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Паста шоколадно-ореховая",
+        "amount_grams": "280.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/7FZKMBFT/nutella-brownies",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Ванильные капкейки",
+    "category": "pastries_baking",
+    "instructions": "1. Взбейте сливочное масло с сахаром до однородности.\n2. По одному добавьте яйца, хорошо взбивая после каждого.\n3. Смешайте просеянную муку с содой и мускатным орехом, введите в тесто попеременно с молоком и добавьте ваниль.\n4. Разложите тесто по формочкам для капкейков и выпекайте при 180°C около 30 минут.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "400.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "520.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Мускатный орех",
+        "amount_grams": "2.50"
+      },
+      {
+        "ingredient_name": "Сода пищевая",
+        "amount_grams": "2.50"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "240.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/VLT2CP4F/vanilla-cupcakes",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Соус бешамель",
+    "category": "sauces",
+    "instructions": "1. Растопите сливочное масло в сотейнике с толстым дном на слабом огне, добавьте лук и пассеруйте около 2 минут до мягкости.\n2. Всыпьте муку и обжаривайте, помешивая венчиком, 3 минуты.\n3. Тонкой струйкой влейте молоко, непрерывно взбивая венчиком, и варите до гладкого загустения.\n4. Приправьте солью и перцем, слегка уварите до нужной густоты и процедите соус через мелкое сито.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "10.00"
+      },
+      {
+        "ingredient_name": "Лук репчатый",
+        "amount_grams": "4.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "7.00"
+      },
+      {
+        "ingredient_name": "Молоко 3,2%",
+        "amount_grams": "480.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Перец чёрный молотый",
+        "amount_grams": "1.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/PTFBK284/basic-bechamel-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Соус из голубики",
+    "category": "sauces",
+    "instructions": "1. Соедините сахар и воду в небольшом сотейнике с толстым дном и нагревайте на слабом огне при постоянном помешивании до полного растворения сахара.\n2. Добавьте голубику, доведите до кипения и варите на слабом огне 3–5 минут, помешивая.\n3. Влейте лимонный сок, снимите с огня и дайте настояться 5 минут.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сахар белый",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Голубика",
+        "amount_grams": "225.00"
+      },
+      {
+        "ingredient_name": "Лимон",
+        "amount_grams": "40.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/DZWPP46J/easy-blueberry-sauce",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Карамельная глазурь из тростникового сахара",
+    "category": "creams_glazes",
+    "instructions": "1. Варите тростниковый сахар со сливками до пробы на мягкий шарик в холодной воде.\n2. Снимите с огня, добавьте ванильный экстракт и сливочное масло и взбивайте вручную до загустения, удобного для покрытия торта. По желанию можно добавить рубленые грецкие орехи.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Сахар тростниковый",
+        "amount_grams": "420.00"
+      },
+      {
+        "ingredient_name": "Сливки 10%",
+        "amount_grams": "120.00"
+      },
+      {
+        "ingredient_name": "Экстракт ванили",
+        "amount_grams": "5.00"
+      },
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "15.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/X7C7BG4X/brown-sugar-frosting",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Заварное тесто для профитролей и эклеров",
+    "category": "doughs_bases",
+    "instructions": "1. Доведите воду до кипения в сотейнике и растопите в ней сливочное масло. Всыпьте муку и соль и быстро вымешивайте на слабом огне, пока тесто не соберётся в гладкий ком.\n2. Снимите с огня и по одному введите яйца, тщательно вмешивая каждое.\n3. Выкладывайте тесто столовой ложкой на смазанный противень и выпекайте 20 минут при 220°C. Остудите, срежьте верхушки и наполните кремом или несладкой начинкой.",
+    "is_semi_finished": true,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Масло сливочное 72,5%",
+        "amount_grams": "115.00"
+      },
+      {
+        "ingredient_name": "Мука пшеничная в/с",
+        "amount_grams": "130.00"
+      },
+      {
+        "ingredient_name": "Соль",
+        "amount_grams": "1.50"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "220.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/KQS3MHKN/pastry-for-cream-puffs",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Запечённый сыр бри в слоёном тесте",
+    "category": "appetizers",
+    "instructions": "1. Разморозьте слоёное тесто в течение 20–30 минут и раскатайте до толщины около 3 мм. Отрежьте полоску шириной 10 см для украшения.\n2. Положите головку сыра бри в центр теста, заверните края, плотно защипните и переверните швом вниз на противень. Из остатка теста вырежьте декор, украсьте верх и уберите в холодильник.\n3. Перед выпечкой смешайте желток с водой и смажьте тесто.\n4. Выпекайте при 200°C 15–20 минут до румяной корочки, затем дайте постоять 20–25 минут перед подачей.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Тесто слоёное",
+        "amount_grams": "250.00"
+      },
+      {
+        "ingredient_name": "Сыр бри",
+        "amount_grams": "450.00"
+      },
+      {
+        "ingredient_name": "Яйцо куриное",
+        "amount_grams": "55.00"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/2WXXHHZB/baked-brie-in-puff-pastry",
+    "license": "CC BY 4.0 (Foodista)"
+  },
+  {
+    "name": "Закуска из огурца с творогом и лососем",
+    "category": "appetizers",
+    "instructions": "1. Нарежьте огурец на 20 кружочков.\n2. Выложите на каждый кружочек по чайной ложке творога, сверху положите кусочек слабосолёного лосося.\n3. Присыпьте паприкой и сразу подавайте.",
+    "is_semi_finished": false,
+    "output_weight": null,
+    "safety_margin_percent": "0.00",
+    "ingredients": [
+      {
+        "ingredient_name": "Огурец",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Творог 5%",
+        "amount_grams": "150.00"
+      },
+      {
+        "ingredient_name": "Лосось слабосолёный",
+        "amount_grams": "100.00"
+      },
+      {
+        "ingredient_name": "Паприка",
+        "amount_grams": "2.50"
+      }
+    ],
+    "source_url": "https://www.foodista.com/recipe/44DC6MPS/cucumber-appetizers",
+    "license": "CC BY 4.0 (Foodista)"
+  }
+]
