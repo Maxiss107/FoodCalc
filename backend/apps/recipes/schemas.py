@@ -193,6 +193,7 @@ class RecipeOutSchema(Schema):
 
     id: UUID
     owner_id: UUID
+    is_system_template: bool
     name: str
     instructions: str
     is_semi_finished: bool
@@ -213,6 +214,13 @@ class RecipeOutSchema(Schema):
     items: list[RecipeIngredientOutSchema]
     created_at: datetime
     updated_at: datetime
+
+    @staticmethod
+    def resolve_is_system_template(obj: Any) -> bool:
+        """Возвращает признак системного шаблона рецепта."""
+        if isinstance(obj, dict):
+            return bool(obj.get("is_system_template", False))
+        return bool(obj.owner.is_system)
 
     @staticmethod
     def resolve_items(obj: Any) -> list[Any]:
