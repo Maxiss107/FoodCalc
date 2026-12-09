@@ -2,6 +2,23 @@ const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 const ACCESS_TOKEN_KEY = 'foodcalc_access_token';
 const REFRESH_TOKEN_KEY = 'foodcalc_refresh_token';
 
+let sessionEpoch = 0;
+let pendingRefresh: Promise<string | null> | null = null;
+
+function writeTokens(access: string, refresh: string, remember: boolean): void {
+  clearStoredTokens();
+  const storage = remember ? localStorage : sessionStorage;
+  storage.setItem(ACCESS_TOKEN_KEY, access);
+  storage.setItem(REFRESH_TOKEN_KEY, refresh);
+}
+
+function clearStoredTokens(): void {
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+}
+
 export const tokenStorage = {
   get(): string | null {
     return localStorage.getItem(ACCESS_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY);
@@ -10,16 +27,17 @@ export const tokenStorage = {
     return localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY);
   },
   setTokens(access: string, refresh: string, remember: boolean) {
-    this.clear();
-    const storage = remember ? localStorage : sessionStorage;
-    storage.setItem(ACCESS_TOKEN_KEY, access);
-    storage.setItem(REFRESH_TOKEN_KEY, refresh);
+    sessionEpoch += 1;
+    pendingRefresh = null;
+    writeTokens(access, refresh, remember);
+  },
+  isRemembered(): boolean {
+    return localStorage.getItem(ACCESS_TOKEN_KEY) !== null;
   },
   clear() {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+    sessionEpoch += 1;
+    pendingRefresh = null;
+    clearStoredTokens();
   },
 };
 
@@ -78,7 +96,86 @@ function getErrorMessage(data: unknown, status: number): string {
   return `Ошибка запроса (${status})`;
 }
 
-async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+const AUTH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/refresh'];
+
+function isAuthEndpoint(endpoint: string): boolean {
+  return AUTH_ENDPOINTS.includes(endpoint.split('?')[0]);
+}
+
+function endSession(expectedEpoch: number, expectedRefresh: string): void {
+  if (sessionEpoch !== expectedEpoch || tokenStorage.getRefresh() !== expectedRefresh) {
+    return;
+  }
+  tokenStorage.clear();
+  if (!window.location.pathname.startsWith('/login')) {
+    window.location.assign('/login');
+  }
+}
+
+/** Параллельные 401 ждут один общий рефреш, а не плодят запросы. */
+function refreshAccessToken(): Promise<string | null> {
+  if (!pendingRefresh) {
+    const startEpoch = sessionEpoch;
+    const refreshPromise = performRefresh(startEpoch).finally(() => {
+      if (pendingRefresh === refreshPromise) {
+        pendingRefresh = null;
+      }
+    });
+    pendingRefresh = refreshPromise;
+  }
+  return pendingRefresh;
+}
+
+async function performRefresh(startEpoch: number): Promise<string | null> {
+  const refreshToken = tokenStorage.getRefresh();
+  if (!refreshToken) return null;
+
+  const isStaleSession = () =>
+    sessionEpoch !== startEpoch || tokenStorage.getRefresh() !== refreshToken;
+
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh: refreshToken }),
+    });
+  } catch {
+    // Сетевая ошибка — сессию не трогаем, попробуем при следующем запросе.
+    return null;
+  }
+
+  if (isStaleSession()) {
+    // Пользователь вышел или сменил аккаунт во время refresh — старый ответ игнорируем.
+    return null;
+  }
+
+  if (!response.ok) {
+    // Refresh истёк или отозван — завершаем сессию и уходим на вход.
+    if (response.status === 400 || response.status === 401) {
+      endSession(startEpoch, refreshToken);
+    }
+    return null;
+  }
+
+  const data = (await response.json().catch(() => null)) as {
+    access?: unknown;
+    refresh?: unknown;
+  } | null;
+  if (isStaleSession() || !data || typeof data.access !== 'string') return null;
+
+  const nextRefresh = typeof data.refresh === 'string' ? data.refresh : refreshToken;
+  // Новая пара кладётся туда, где лежала старая ("Запомнить меня").
+  writeTokens(data.access, nextRefresh, tokenStorage.isRemembered());
+  return data.access;
+}
+
+async function request<T>(
+  endpoint: string,
+  options: RequestOptions = {},
+  retried = false,
+): Promise<T> {
+  const requestEpoch = sessionEpoch;
   const token = tokenStorage.get();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -101,6 +198,18 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
   const data = isJson && !hasNoContent ? await response.json() : null;
 
   if (!response.ok) {
+    // 401 на защищённом запросе — один раз обновляем токен и повторяем в рамках той же сессии.
+    if (
+      response.status === 401 &&
+      !retried &&
+      !isAuthEndpoint(endpoint) &&
+      sessionEpoch === requestEpoch
+    ) {
+      const freshToken = await refreshAccessToken();
+      if (freshToken && sessionEpoch === requestEpoch) {
+        return request<T>(endpoint, options, true);
+      }
+    }
     throw new ApiError(response.status, getErrorMessage(data, response.status), data);
   }
 

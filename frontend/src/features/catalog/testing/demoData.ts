@@ -14,6 +14,7 @@ export interface DemoRecipeIngredient {
 
 export interface DemoRecipe {
   id: string;
+  isSystemTemplate?: boolean;
   name: string;
   category: string;
   minutes: number;

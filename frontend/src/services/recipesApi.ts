@@ -62,6 +62,7 @@ export interface RecipeIngredientDto {
 export interface RecipeDto {
   id: string;
   owner_id: string;
+  is_system_template?: boolean;
   name: string;
   instructions: string;
   is_semi_finished: boolean;

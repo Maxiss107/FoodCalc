@@ -82,6 +82,9 @@ export default function CatalogPage({
   const [isDeletingRecipe, setIsDeletingRecipe] = useState(false);
   const [recipeDeleteError, setRecipeDeleteError] = useState<string | null>(null);
   const recipeDeleteInFlightRef = useRef(false);
+  const [isCopyingRecipe, setIsCopyingRecipe] = useState(false);
+  const [recipeCopyError, setRecipeCopyError] = useState<string | null>(null);
+  const recipeCopyInFlightRef = useRef(false);
 
   const [isIngredientModalOpen, setIsIngredientModalOpen] = useState(false);
   const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null);
@@ -159,6 +162,7 @@ export default function CatalogPage({
         const tones = ['peach', 'blue', 'green'];
         const updatedRecipes: DemoRecipe[] = data.map((rec, idx) => ({
           id: String(rec.id),
+          isSystemTemplate: Boolean(rec.is_system_template),
           name: rec.name,
           category: 'Общее',
           minutes: 30,
@@ -340,6 +344,27 @@ export default function CatalogPage({
     // The backend also removes this ingredient from recipe compositions.
     if (!isMockMode) handleRetryLoad();
     onDeleteIngredient?.(target);
+  };
+
+  const handleCopyRecipe = async (recipe: DemoRecipe) => {
+    if (recipeCopyInFlightRef.current) return;
+    recipeCopyInFlightRef.current = true;
+    setIsCopyingRecipe(true);
+    setRecipeCopyError(null);
+    try {
+      const copied = await recipesApi.copyRecipe(recipe.id);
+      setSelectedRecipe(null);
+      navigate(`/recipes/${copied.id}/edit`);
+    } catch (err) {
+      setRecipeCopyError(
+        err instanceof ApiError
+          ? err.message
+          : 'Не удалось скопировать рецепт. Попробуйте ещё раз.'
+      );
+    } finally {
+      recipeCopyInFlightRef.current = false;
+      setIsCopyingRecipe(false);
+    }
   };
 
   const handleRequestDeleteRecipe = (recipe: DemoRecipe) => {
@@ -615,18 +640,20 @@ export default function CatalogPage({
                 key={recipe.id}
                 onClick={() => setSelectedRecipe(recipe)}
               >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRequestDeleteRecipe(recipe);
-                  }}
-                  title="Удалить рецепт"
-                  aria-label="Удалить рецепт"
-                  className="absolute top-3 right-3 z-10 w-8 h-8 rounded-lg bg-white/90 border border-gray-200/80 flex items-center justify-center text-gray-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
-                >
-                  <Trash2 size={15} />
-                </button>
+                {!recipe.isSystemTemplate && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRequestDeleteRecipe(recipe);
+                    }}
+                    title="Удалить рецепт"
+                    aria-label="Удалить рецепт"
+                    className="absolute top-3 right-3 z-10 w-8 h-8 rounded-lg bg-white/90 border border-gray-200/80 flex items-center justify-center text-gray-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                )}
 
                 <div className={`recipe-art ${recipe.tone}`}>
                   <div className="plate">
@@ -646,12 +673,17 @@ export default function CatalogPage({
 
                   <button
                     type="button"
+                    disabled={isCopyingRecipe}
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate(`/recipes/${recipe.id}/edit`);
+                      if (recipe.isSystemTemplate) {
+                        handleCopyRecipe(recipe);
+                      } else {
+                        navigate(`/recipes/${recipe.id}/edit`);
+                      }
                     }}
                   >
-                    Редактировать
+                    {recipe.isSystemTemplate ? 'Скопировать' : 'Редактировать'}
                   </button>
                 </div>
               </article>
@@ -826,23 +858,30 @@ export default function CatalogPage({
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+              {!selectedRecipe.isSystemTemplate && (
+                <button
+                  type="button"
+                  onClick={() => handleRequestDeleteRecipe(selectedRecipe)}
+                  className="h-10 px-4 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                >
+                  Удалить
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => handleRequestDeleteRecipe(selectedRecipe)}
-                className="h-10 px-4 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-              >
-                Удалить
-              </button>
-              <button
-                type="button"
+                disabled={isCopyingRecipe}
                 onClick={() => {
-                  const targetId = selectedRecipe.id;
-                  setSelectedRecipe(null);
-                  navigate(`/recipes/${targetId}/edit`);
+                  if (selectedRecipe.isSystemTemplate) {
+                    handleCopyRecipe(selectedRecipe);
+                  } else {
+                    const targetId = selectedRecipe.id;
+                    setSelectedRecipe(null);
+                    navigate(`/recipes/${targetId}/edit`);
+                  }
                 }}
-                className="h-10 px-5 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+                className="h-10 px-5 rounded-xl bg-gradient-to-r from-[#F69B4B] to-[#EC7E27] hover:from-[#ef8d39] hover:to-[#df711b] text-white text-xs font-semibold shadow-sm transition cursor-pointer disabled:opacity-60"
               >
-                Редактировать
+                {selectedRecipe.isSystemTemplate ? 'Скопировать' : 'Редактировать'}
               </button>
             </div>
           </div>
@@ -888,6 +927,17 @@ export default function CatalogPage({
         cancelText="Отмена"
         isPending={isDeletingRecipe}
         errorMessage={recipeDeleteError}
+      />
+
+      {/* Модалка ошибки копирования рецепта */}
+      <ConfirmModal
+        isOpen={Boolean(recipeCopyError)}
+        onClose={() => setRecipeCopyError(null)}
+        onConfirm={() => setRecipeCopyError(null)}
+        variant="error"
+        title="Ошибка копирования"
+        description={recipeCopyError ?? ''}
+        confirmText="Понятно"
       />
 
       {/* Модалка добавления/редактирования ингредиента */}

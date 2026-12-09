@@ -21,7 +21,7 @@ from apps.recipes.schemas import (
 
 
 def _recipes_with_items() -> QuerySet[Recipe]:
-    return Recipe.objects.prefetch_related(
+    return Recipe.objects.select_related("owner").prefetch_related(
         Prefetch(
             "recipe_ingredients",
             queryset=RecipeIngredient.objects.select_related("ingredient", "sub_recipe"),
