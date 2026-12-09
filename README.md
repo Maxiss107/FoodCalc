@@ -143,6 +143,7 @@ python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py load_initial_data
+python manage.py seed_system_data
 python manage.py runserver
 
 # 3. В отдельном терминале запустить Frontend (http://localhost:5173)
